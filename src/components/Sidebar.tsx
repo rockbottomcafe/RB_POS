@@ -30,7 +30,7 @@ const navItems = [
   { href: '/management/items', label: 'Menu Management', icon: BookOpen },
   { href: '/management/tables', label: 'Table Management', icon: Settings },
   { href: '/history', label: 'Order History', icon: History },
-  { href: '#', label: 'Reports', icon: BarChart },
+  { href: '/reports', label: 'Reports', icon: BarChart },
   { href: '/settings', label: 'Settings', icon: Settings },
   { href: '#', label: 'Profile', icon: User },
   { href: '#', label: 'Help', icon: HelpCircle },

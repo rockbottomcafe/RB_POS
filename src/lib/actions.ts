@@ -305,3 +305,39 @@ export async function deleteOrder(orderId: number): Promise<void> {
     transaction(orderId);
     revalidatePath('/history');
 }
+
+// Report Actions
+async function getReportData(startDate: string, endDate: string) {
+    const totalSales = db.prepare("SELECT SUM(total) as value FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { value: number };
+    const totalOrders = db.prepare("SELECT COUNT(*) as value FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { value: number };
+    const totalDiscount = db.prepare("SELECT SUM(discount) as value FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { value: number };
+
+    return {
+        totalSales: totalSales?.value || 0,
+        totalOrders: totalOrders?.value || 0,
+        totalDiscount: totalDiscount?.value || 0,
+    };
+}
+
+export async function getWeeklyReport() {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // Sunday - 0, Monday - 1, etc.
+    const startDate = new Date(today);
+    startDate.setDate(today.getDate() - dayOfWeek);
+    startDate.setHours(0, 0, 0, 0);
+
+    const endDate = new Date(startDate);
+    endDate.setDate(startDate.getDate() + 6);
+    endDate.setHours(23, 59, 59, 999);
+    
+    return getReportData(startDate.toISOString(), endDate.toISOString());
+}
+
+export async function getMonthlyReport() {
+    const today = new Date();
+    const startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    const endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    endDate.setHours(23, 59, 59, 999);
+
+    return getReportData(startDate.toISOString(), endDate.toISOString());
+}
