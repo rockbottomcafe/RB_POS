@@ -48,91 +48,23 @@ function initializeDb() {
   `);
 
   // --- MIGRATION LOGIC ---
-  const tableInfo = db.prepare("PRAGMA table_info(floor_tables)").all();
-  if (!tableInfo.some((col: any) => col.name === 'occupied_at')) {
-    console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
-    db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
-  }
-  
-  const menuItemsInfo = db.prepare("PRAGMA table_info(menu_items)").all();
-  if (menuItemsInfo.some((col: any) => col.name === 'tax')) {
-    console.log("Migrating 'menu_items' table: dropping 'tax' column by recreating table.");
-    db.exec(`
-      CREATE TABLE menu_items_new (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        category TEXT NOT NULL,
-        price REAL NOT NULL,
-        foodType TEXT CHECK(foodType IN ('veg', 'non-veg')) NOT NULL
-      );
-      INSERT INTO menu_items_new (id, name, category, price, foodType)
-      SELECT id, name, category, price, foodType FROM menu_items;
-      DROP TABLE menu_items;
-      ALTER TABLE menu_items_new RENAME TO menu_items;
-    `);
+  try {
+    const floorTablesInfo = db.prepare("PRAGMA table_info(floor_tables)").all();
+    if (!floorTablesInfo.some((col: any) => col.name === 'occupied_at')) {
+      console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
+      db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
+    }
+
+    const ordersInfo = db.prepare("PRAGMA table_info(orders)").all();
+    if (!ordersInfo.some((col: any) => col.name === 'discount')) {
+        console.log("Migrating 'orders' table: adding 'discount' column.");
+        db.exec('ALTER TABLE orders ADD COLUMN discount REAL DEFAULT 0');
+    }
+
+  } catch (e) {
+    console.error("Error during migration:", e);
   }
 
-  const ordersInfo = db.prepare("PRAGMA table_info(orders)").all();
-  if (!ordersInfo.some((col: any) => col.name === 'discount') || ordersInfo.some((col: any) => col.name === 'tax_amount')) {
-    console.log("Migrating 'orders' table: adding 'discount' and removing 'tax_amount' by recreating table.");
-    db.transaction(() => {
-        db.exec(`
-        CREATE TABLE orders_new (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            table_id INTEGER,
-            total REAL NOT NULL,
-            status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            duration_seconds INTEGER,
-            discount REAL DEFAULT 0,
-            FOREIGN KEY (table_id) REFERENCES floor_tables(id)
-        );
-        `);
-        
-        // Check if the old table has data before trying to copy it
-        const row = db.prepare('SELECT count(*) as count FROM orders').get() as { count: number };
-
-        if (row.count > 0) {
-            // If the old table has tax_amount, we can try to preserve some data, otherwise just a clean insert.
-            const hasTaxAmount = ordersInfo.some(col => col.name === 'tax_amount');
-            if (hasTaxAmount) {
-                db.exec(`
-                INSERT INTO orders_new (id, table_id, total, status, created_at, duration_seconds, discount)
-                SELECT id, table_id, total, status, created_at, duration_seconds, 0 FROM orders;
-                `);
-            } else {
-                 db.exec(`
-                INSERT INTO orders_new (id, table_id, total, status, created_at, duration_seconds, discount)
-                SELECT id, table_id, total, status, created_at, duration_seconds, discount FROM orders;
-                `);
-            }
-        }
-        
-        db.exec('DROP TABLE orders;');
-        db.exec('ALTER TABLE orders_new RENAME TO orders;');
-    })();
-  }
-
-
-  const orderItemsInfo = db.prepare("PRAGMA table_info(order_items)").all();
-  if (orderItemsInfo.some((col: any) => col.name === 'tax')) {
-    console.log("Migrating 'order_items' table: dropping 'tax' column by recreating table.");
-     db.exec(`
-      CREATE TABLE order_items_new (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        order_id INTEGER,
-        menu_item_id INTEGER,
-        quantity INTEGER NOT NULL,
-        price REAL NOT NULL,
-        FOREIGN KEY (order_id) REFERENCES orders(id),
-        FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
-      );
-      INSERT INTO order_items_new (id, order_id, menu_item_id, quantity, price)
-      SELECT id, order_id, menu_item_id, quantity, price FROM order_items;
-      DROP TABLE order_items;
-      ALTER TABLE order_items_new RENAME TO order_items;
-    `);
-  }
 
   // Seed initial tables if empty
   const tableCount = db.prepare('SELECT count(*) as count FROM floor_tables').get() as { count: number };
@@ -177,3 +109,4 @@ try {
 } catch (error) {
     console.error("Failed to initialize database:", error);
 }
+
