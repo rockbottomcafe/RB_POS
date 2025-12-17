@@ -138,6 +138,10 @@ function initializeDb() {
         { name: 'Chicken Sandwich', category: 'Sandwiches', price: 7.50, foodType: 'non-veg', tax: 0.1 },
         { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0.05 },
         { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
+        { name: 'Paneer Tikka', category: 'Starters', price: 8.00, foodType: 'veg', tax: 0.1 },
+        { name: 'Chicken 65', category: 'Starters', price: 9.50, foodType: 'non-veg', tax: 0.1 },
+        { name: 'Butter Chicken', category: 'Main Course', price: 12.00, foodType: 'non-veg', tax: 0.15 },
+        { name: 'Palak Paneer', category: 'Main Course', price: 10.00, foodType: 'veg', tax: 0.15 },
     ]);
   }
 

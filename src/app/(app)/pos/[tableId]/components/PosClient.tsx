@@ -45,7 +45,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   const { toast } = useToast();
   const router = useRouter();
   
-  const categories = useMemo(() => ['All', ...new Set(menuItems.map(item => item.category))], [menuItems]);
+  const categories = useMemo(() => ['All', 'Coffee', 'Sandwiches', 'Pastries', 'Starters', 'Main Course'], []);
 
   const filteredMenuItems = useMemo(() => {
     return menuItems.filter(item => {
