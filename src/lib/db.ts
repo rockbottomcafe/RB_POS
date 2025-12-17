@@ -42,7 +42,7 @@ function initializeDb() {
       menu_item_id INTEGER,
       quantity INTEGER NOT NULL,
       price REAL NOT NULL,
-      tax REAL NOT NULL,
+      tax REAL NOT NULL DEFAULT 0,
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
     );
