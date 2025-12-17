@@ -28,7 +28,6 @@ export function Header() {
 
   const navLinks = [
     { href: '/floor-plan', label: 'Floor Plan', icon: LayoutGrid },
-    { href: '/management', label: 'Menu Items', icon: ClipboardList },
   ];
 
   return (
@@ -52,7 +51,7 @@ export function Header() {
           ))}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-foreground/60 hover:text-foreground/80 focus:ring-0">
+                <Button variant="ghost" className={cn("text-foreground/60 hover:text-foreground/80 focus:ring-0", (pathname.startsWith('/management')) && 'text-foreground')}>
                   Management
                 </Button>
               </DropdownMenuTrigger>
@@ -60,7 +59,10 @@ export function Header() {
                 <DropdownMenuLabel>Management</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="#"><Table className="mr-2"/> Table Management</Link>
+                  <Link href="/management/items"><ClipboardList className="mr-2"/> Menu Items</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/management/tables"><Table className="mr-2"/> Table Management</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="#"><List className="mr-2"/> Menu Categories</Link>

@@ -60,7 +60,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
 
 // Table Actions
 export async function getTables(): Promise<Table[]> {
-  return db.prepare('SELECT * FROM floor_tables ORDER BY y_pos, x_pos').all() as Table[];
+  return db.prepare('SELECT * FROM floor_tables ORDER BY name').all() as Table[];
 }
 
 export async function updateTablePosition(id: number, x_pos: number, y_pos: number) {
@@ -80,6 +80,39 @@ export async function updateTableStatus(id: number, status: TableStatus) {
 
     revalidatePath('/floor-plan');
     revalidatePath(`/pos/${id}`);
+}
+
+export async function addTable(name: string) {
+    // Find the first available grid spot
+    const allCells = Array.from({ length: 4 * 12 }, (_, i) => ({ y: Math.floor(i / 12) + 1, x: (i % 12) + 1 }));
+    const occupiedCells = db.prepare('SELECT x_pos, y_pos FROM floor_tables').all() as {x_pos: number, y_pos: number}[];
+    const firstAvailable = allCells.find(cell => !occupiedCells.some(occupied => occupied.x_pos === cell.x && occupied.y_pos === cell.y));
+
+    if (!firstAvailable) {
+        throw new Error("No available space on the floor plan.");
+    }
+    db.prepare('INSERT INTO floor_tables (name, x_pos, y_pos) VALUES (?, ?, ?)').run(name, firstAvailable.x, firstAvailable.y);
+    revalidatePath('/management/tables');
+    revalidatePath('/floor-plan');
+}
+
+export async function updateTable(id: number, updates: Partial<Table>) {
+    const fields = Object.keys(updates).filter(k => k !== 'id');
+    const setClause = fields.map(field => `${field} = ?`).join(', ');
+    const values = fields.map(field => (updates as any)[field]);
+
+    if (fields.length === 0) return;
+
+    db.prepare(`UPDATE floor_tables SET ${setClause} WHERE id = ?`).run(...values, id);
+    revalidatePath('/management/tables');
+    revalidatePath('/floor-plan');
+    revalidatePath(`/pos/${id}`);
+}
+
+export async function deleteTable(id: number) {
+    db.prepare('DELETE FROM floor_tables WHERE id = ?').run(id);
+    revalidatePath('/management/tables');
+    revalidatePath('/floor-plan');
 }
 
 
