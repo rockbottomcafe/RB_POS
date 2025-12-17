@@ -1,0 +1,131 @@
+'use client';
+
+import { useMemo, useTransition } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { finalizeBill, markAsBilled, modifyOrder } from '@/lib/actions';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+type OrderItem = {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  tax: number;
+};
+
+type OrderSidebarProps = {
+  orderItems: OrderItem[];
+  onUpdateQuantity: (itemId: number, quantity: number) => void;
+  onClearOrder: () => void;
+  tableId: number;
+  orderId?: number;
+};
+
+export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, tableId, orderId }: OrderSidebarProps) {
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const subtotal = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0), [orderItems]);
+  const taxAmount = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.tax * item.quantity, 0), [orderItems]);
+  const total = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
+
+  const handlePlaceOrder = () => {
+    startTransition(async () => {
+      const orderData = orderItems.map(item => ({ id: item.id, quantity: item.quantity, price: item.price, tax: item.tax }));
+      const result = await modifyOrder(tableId, orderData);
+      if (result) {
+        toast({ title: 'Success', description: 'Order placed/updated successfully.' });
+        router.refresh();
+      } else {
+        toast({ title: 'Error', description: 'Failed to place order.', variant: 'destructive' });
+      }
+    });
+  };
+  
+  const handlePrintBill = () => {
+    if (!orderId) {
+        toast({ title: 'Error', description: 'Please place the order first.', variant: 'destructive' });
+        return;
+    }
+    startTransition(async () => {
+        await markAsBilled(orderId, tableId);
+        window.open(`/print/${orderId}`, '_blank');
+        toast({ title: 'Success', description: 'Table marked as Billed.' });
+        router.refresh();
+    });
+  };
+
+  const handleFinalizeBill = () => {
+    if(!orderId) return;
+    startTransition(async () => {
+        await finalizeBill(orderId, tableId);
+        toast({ title: 'Success', description: 'Bill finalized and table is now vacant.' });
+        router.push('/floor-plan');
+    })
+  }
+
+  return (
+    <Card className="sticky top-24">
+      <CardHeader>
+        <CardTitle className="font-headline">Current Order</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ScrollArea className="h-[40vh] pr-4">
+          {orderItems.length === 0 ? (
+            <p className="text-muted-foreground">No items in order.</p>
+          ) : (
+            <div className="space-y-4">
+              {orderItems.map(item => (
+                <div key={item.id} className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-sm text-muted-foreground">${item.price.toFixed(2)}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}>-</Button>
+                    <span>{item.quantity}</span>
+                    <Button variant="outline" size="icon" className="h-6 w-6" onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}>+</Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+        <Separator className="my-4" />
+        <div className="space-y-2">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>${subtotal.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span>Tax</span>
+            <span>${taxAmount.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between font-bold text-lg">
+            <span>Total</span>
+            <span>${total.toFixed(2)}</span>
+          </div>
+        </div>
+      </CardContent>
+      <CardFooter className="flex flex-col gap-2">
+        <Button className="w-full" onClick={handlePlaceOrder} disabled={isPending || orderItems.length === 0} variant="secondary">
+          {isPending ? 'Placing Order...' : 'Place / Update Order'}
+        </Button>
+        <Button className="w-full" onClick={handlePrintBill} disabled={isPending || !orderId}>
+          Print Bill
+        </Button>
+         <Button className="w-full" onClick={handleFinalizeBill} disabled={isPending || !orderId} variant="default">
+          Finalize & Pay
+        </Button>
+        <Button className="w-full" variant="destructive" onClick={onClearOrder} disabled={isPending}>
+          Clear Order
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

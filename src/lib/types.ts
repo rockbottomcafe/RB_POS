@@ -1,0 +1,38 @@
+export type FoodType = 'veg' | 'non-veg';
+export type TableStatus = 'Vacant' | 'Occupied' | 'Billed';
+export type OrderStatus = 'open' | 'paid' | 'cancelled';
+
+export interface MenuItem {
+  id: number;
+  name: string;
+  category: string;
+  price: number;
+  tax: number;
+  foodType: FoodType;
+}
+
+export interface Table {
+  id: number;
+  name: string;
+  status: TableStatus;
+  x_pos: number;
+  y_pos: number;
+}
+
+export interface Order {
+  id: number;
+  table_id: number;
+  total: number;
+  tax_amount: number;
+  status: OrderStatus;
+  created_at: string;
+}
+
+export interface OrderItem {
+  id: number;
+  order_id: number;
+  menu_item_id: number;
+  quantity: number;
+  price: number; // Price at the time of order
+  name: string; // From joined menu_item
+}

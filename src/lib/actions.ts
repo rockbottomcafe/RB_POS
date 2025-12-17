@@ -1,0 +1,168 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { db } from './db';
+import type { MenuItem, Table, Order, OrderItem, FoodType, TableStatus, OrderStatus } from './types';
+import * as xlsx from 'xlsx';
+
+// Menu Item Actions
+export async function getMenuItems(query?: string): Promise<MenuItem[]> {
+  const stmt = query
+    ? db.prepare("SELECT * FROM menu_items WHERE name LIKE ? OR category LIKE ?")
+    : db.prepare("SELECT * FROM menu_items");
+  const params = query ? [`%${query}%`, `%${query}%`] : [];
+  return stmt.all(...params) as MenuItem[];
+}
+
+export async function updateMenuItem(id: number, updates: Partial<MenuItem>) {
+  const fields = Object.keys(updates).filter(k => k !== 'id');
+  const setClause = fields.map(field => `${field} = ?`).join(', ');
+  const values = fields.map(field => (updates as any)[field]);
+  
+  if (fields.length === 0) return;
+
+  const stmt = db.prepare(`UPDATE menu_items SET ${setClause} WHERE id = ?`);
+  stmt.run(...values, id);
+  revalidatePath('/management');
+}
+
+export async function bulkUploadMenu(buffer: ArrayBuffer) {
+  const workbook = xlsx.read(buffer, { type: 'buffer' });
+  const sheetName = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
+  const data = xlsx.utils.sheet_to_json(sheet) as any[];
+
+  const insert = db.prepare('INSERT INTO menu_items (name, category, price, tax, foodType) VALUES (@name, @category, @price, @tax, @foodType)');
+  const transaction = db.transaction((items) => {
+    for (const item of items) {
+        // Basic validation
+        if (item.name && item.category && item.price && item.foodType) {
+            insert.run({
+                name: item.name,
+                category: item.category,
+                price: parseFloat(item.price) || 0,
+                tax: parseFloat(item.tax) || 0.05,
+                foodType: ['veg', 'non-veg'].includes(item.foodType) ? item.foodType : 'veg',
+            });
+        }
+    }
+  });
+
+  try {
+    transaction(data);
+    revalidatePath('/management');
+    return { success: true, message: `${data.length} items processed.` };
+  } catch (error) {
+    console.error(error);
+    return { success: false, message: 'An error occurred during the bulk upload.' };
+  }
+}
+
+// Table Actions
+export async function getTables(): Promise<Table[]> {
+  return db.prepare('SELECT * FROM floor_tables ORDER BY y_pos, x_pos').all() as Table[];
+}
+
+export async function updateTablePosition(id: number, x_pos: number, y_pos: number) {
+  db.prepare('UPDATE floor_tables SET x_pos = ?, y_pos = ? WHERE id = ?').run(x_pos, y_pos, id);
+  revalidatePath('/floor-plan');
+}
+
+export async function updateTableStatus(id: number, status: TableStatus) {
+    db.prepare('UPDATE floor_tables SET status = ? WHERE id = ?').run(status, id);
+    revalidatePath('/floor-plan');
+    revalidatePath(`/pos/${id}`);
+}
+
+
+// Order Actions
+export async function getTableDetails(tableId: number): Promise<{table: Table | null, order: Order | null, items: OrderItem[]}> {
+    const table = db.prepare('SELECT * FROM floor_tables WHERE id = ?').get(tableId) as Table | null;
+    if (!table) return { table: null, order: null, items: [] };
+
+    const order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
+    let items: OrderItem[] = [];
+    if (order) {
+        items = db.prepare(`
+            SELECT oi.*, mi.name FROM order_items oi
+            JOIN menu_items mi ON oi.menu_item_id = mi.id
+            WHERE oi.order_id = ?
+        `).all(order.id) as OrderItem[];
+    }
+    return { table, order, items };
+}
+
+export async function getOrderForPrint(orderId: number): Promise<{order: Order; items: OrderItem[]; table: Table} | null> {
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId) as Order;
+    if (!order) return null;
+    
+    const table = db.prepare('SELECT * FROM floor_tables WHERE id = ?').get(order.table_id) as Table;
+    const items = db.prepare(`
+        SELECT oi.*, mi.name FROM order_items oi
+        JOIN menu_items mi ON oi.menu_item_id = mi.id
+        WHERE oi.order_id = ?
+    `).all(orderId) as OrderItem[];
+
+    return { order, items, table };
+}
+
+export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number, tax: number }[]) {
+    let order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
+
+    if (items.length === 0) {
+        if (order) {
+            db.prepare('DELETE FROM order_items WHERE order_id = ?').run(order.id);
+            db.prepare('DELETE FROM orders WHERE id = ?').run(order.id);
+            await updateTableStatus(tableId, 'Vacant');
+        }
+        revalidatePath(`/pos/${tableId}`);
+        revalidatePath('/floor-plan');
+        return;
+    }
+
+    if (!order) {
+        const result = db.prepare('INSERT INTO orders (table_id, total, tax_amount) VALUES (?, 0, 0)').run(tableId);
+        order = db.prepare('SELECT * FROM orders WHERE id = ?').get(result.lastInsertRowid) as Order;
+        await updateTableStatus(tableId, 'Occupied');
+    }
+
+    if (!order) {
+        throw new Error("Could not create or find order.");
+    }
+    
+    // Clear existing items and add new ones
+    db.prepare('DELETE FROM order_items WHERE order_id = ?').run(order.id);
+    
+    const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price) VALUES (?, ?, ?, ?)');
+    const insertMany = db.transaction(() => {
+        for (const item of items) {
+            insertItem.run(order!.id, item.id, item.quantity, item.price);
+        }
+    });
+    insertMany();
+    
+    // Recalculate total
+    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const taxTotal = items.reduce((acc, item) => acc + (item.price * item.tax * item.quantity), 0);
+    const grandTotal = subtotal + taxTotal;
+
+    db.prepare('UPDATE orders SET total = ?, tax_amount = ? WHERE id = ?').run(grandTotal, taxTotal, order.id);
+
+    revalidatePath(`/pos/${tableId}`);
+    revalidatePath('/floor-plan');
+    return db.prepare('SELECT * FROM orders WHERE id = ?').get(order.id) as Order;
+}
+
+export async function finalizeBill(orderId: number, tableId: number) {
+    db.prepare("UPDATE orders SET status = 'paid' WHERE id = ?").run(orderId);
+    await updateTableStatus(tableId, 'Vacant');
+    revalidatePath(`/pos/${tableId}`);
+    revalidatePath('/floor-plan');
+}
+
+export async function markAsBilled(orderId: number, tableId: number) {
+    await updateTableStatus(tableId, 'Billed');
+    revalidatePath(`/pos/${tableId}`);
+    revalidatePath('/floor-plan');
+    return { orderId, tableId };
+}

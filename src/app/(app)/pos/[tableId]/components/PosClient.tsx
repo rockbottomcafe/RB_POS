@@ -1,0 +1,115 @@
+'use client';
+import { useState, useMemo, useTransition } from 'react';
+import type { MenuItem as MenuItemType, Table, Order, OrderItem } from '@/lib/types';
+import { OrderSidebar } from './OrderSidebar';
+import { MenuItem } from './MenuItem';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+
+type CurrentOrderItem = {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  tax: number;
+  foodType: 'veg' | 'non-veg';
+};
+
+type PosClientProps = {
+  menuItems: MenuItemType[];
+  table: Table;
+  initialOrder: Order | null;
+  initialOrderItems: OrderItem[];
+};
+
+export function PosClient({ menuItems, table, initialOrder, initialOrderItems }: PosClientProps) {
+  const [currentOrder, setCurrentOrder] = useState<CurrentOrderItem[]>(
+    initialOrderItems.map(item => {
+        const menuItem = menuItems.find(mi => mi.id === item.menu_item_id);
+        return {
+            id: item.menu_item_id,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+            tax: menuItem?.tax || 0.05,
+            foodType: menuItem?.foodType || 'veg',
+        }
+    })
+  );
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  
+  const categories = useMemo(() => ['All', ...new Set(menuItems.map(item => item.category))], [menuItems]);
+
+  const filteredMenuItems = useMemo(() => {
+    return menuItems.filter(item => {
+      const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [menuItems, selectedCategory, searchTerm]);
+
+  const addToOrder = (item: MenuItemType) => {
+    setCurrentOrder(prevOrder => {
+      const existingItem = prevOrder.find(orderItem => orderItem.id === item.id);
+      if (existingItem) {
+        return prevOrder.map(orderItem =>
+          orderItem.id === item.id ? { ...orderItem, quantity: orderItem.quantity + 1 } : orderItem
+        );
+      }
+      return [...prevOrder, { ...item, quantity: 1 }];
+    });
+  };
+
+  const updateQuantity = (itemId: number, quantity: number) => {
+    if (quantity <= 0) {
+      setCurrentOrder(prevOrder => prevOrder.filter(item => item.id !== itemId));
+    } else {
+      setCurrentOrder(prevOrder =>
+        prevOrder.map(item => (item.id === itemId ? { ...item, quantity } : item))
+      );
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="lg:col-span-2">
+        <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
+        <div className="my-4 flex flex-col sm:flex-row gap-4">
+          <Input
+            placeholder="Search menu..."
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            className="max-w-xs"
+          />
+          <div className="flex items-center gap-2 overflow-x-auto pb-2">
+            {categories.map(category => (
+              <Button
+                key={category}
+                variant={selectedCategory === category ? 'default' : 'outline'}
+                onClick={() => setSelectedCategory(category)}
+                className="shrink-0"
+              >
+                {category}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {filteredMenuItems.map(item => (
+            <MenuItem key={item.id} item={item} onAddToOrder={addToOrder} />
+          ))}
+        </div>
+      </div>
+      <div>
+        <OrderSidebar
+          orderItems={currentOrder}
+          onUpdateQuantity={updateQuantity}
+          onClearOrder={() => setCurrentOrder([])}
+          tableId={table.id}
+          orderId={initialOrder?.id}
+        />
+      </div>
+    </div>
+  );
+}
