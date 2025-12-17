@@ -14,9 +14,9 @@ import { AlertCircle } from 'lucide-react';
 
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('admin@caferockbottom.com');
-  const [password, setPassword] = useState('password');
-  const { signIn, user, loading } = useAuth();
+  const [email, setEmail] = useState('rockbottomnagpur@gmail.com');
+  const [password, setPassword] = useState('Rock@1501');
+  const { signIn, user, loading, resetPassword } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -55,6 +55,23 @@ export default function LoginPage() {
       setError(errorMessage);
     }
   };
+  
+  const handlePasswordReset = async () => {
+    if (!email) {
+      setError("Please enter your email address to reset the password.");
+      return;
+    }
+    try {
+      await resetPassword(email);
+      toast({
+        title: "Password Reset Email Sent",
+        description: "Please check your inbox for password reset instructions.",
+      });
+      setError(null);
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-muted/40">
@@ -85,7 +102,12 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Button variant="link" type="button" onClick={handlePasswordReset} className="px-0 text-xs h-auto">
+                    Forgot Password?
+                </Button>
+              </div>
               <Input
                 id="password"
                 type="password"

@@ -30,8 +30,8 @@ async function createDefaultUser() {
         return;
     }
 
-    const defaultEmail = 'admin@caferockbottom.com';
-    const defaultPassword = 'password';
+    const defaultEmail = 'rockbottomnagpur@gmail.com';
+    const defaultPassword = 'Rock@1501';
 
     try {
         await getAuth().getUserByEmail(defaultEmail);
@@ -101,7 +101,7 @@ function initializeDb() {
     console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
   }
-
+  
   const orderItemsInfo = db.prepare("PRAGMA table_info(order_items)").all();
   const taxColumnExists = orderItemsInfo.some((col: any) => col.name === 'tax');
 
@@ -109,7 +109,6 @@ function initializeDb() {
     console.log("Migrating 'order_items' table: adding 'tax' column.");
     db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
   }
-
 
   // Seed initial tables if empty
   const tableCount = db.prepare('SELECT count(*) as count FROM floor_tables').get() as { count: number };
