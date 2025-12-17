@@ -3,13 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
   Bar,
-  BarChart as BarChartComponent,
+  BarChart,
   ResponsiveContainer,
   XAxis,
   YAxis,
   Tooltip,
   Pie,
-  PieChart as PieChartComponent,
+  PieChart,
   Cell,
 } from 'recharts';
 
@@ -72,12 +72,12 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent className="pl-2">
             <ResponsiveContainer width="100%" height={300}>
-              <BarChartComponent data={mostOrderItems}>
+              <BarChart data={mostOrderItems}>
                 <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
                 <Tooltip />
                 <Bar dataKey="qty" fill="#dc2626" name="Qty Sold" radius={[4, 4, 0, 0]} />
-              </BarChartComponent>
+              </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
@@ -87,14 +87,14 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
              <ResponsiveContainer width="100%" height={300}>
-              <PieChartComponent>
+              <PieChart>
                 <Pie data={orderTypeData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
                     {orderTypeData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                 </Pie>
                 <Tooltip />
-              </PieChartComponent>
+              </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
