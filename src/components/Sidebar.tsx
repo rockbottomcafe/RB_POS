@@ -17,12 +17,6 @@ import {
   Coffee,
   History
 } from 'lucide-react';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,34 +34,33 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-16 flex-col border-r bg-black sm:flex">
-      <div className="flex flex-col items-center gap-4 px-2 sm:py-5">
-        <Link
-          href="#"
-          className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
-        >
-          <Coffee className="h-5 w-5" />
-        </Link>
-        <TooltipProvider>
+    <aside className="fixed inset-y-0 left-0 z-10 hidden w-56 flex-col border-r bg-black sm:flex">
+        <div className="flex h-16 shrink-0 items-center px-6">
+            <Link
+            href="#"
+            className="group flex items-center gap-2 text-lg font-semibold"
+            >
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Coffee className="h-5 w-5" />
+            </div>
+            <span className="text-white">Cafe Rock Bottom</span>
+            </Link>
+        </div>
+        <nav className="flex-1 space-y-2 px-4">
             {navItems.map((item) => (
-                <Tooltip key={item.label}>
-                    <TooltipTrigger asChild>
-                    <Link
-                        href={item.href}
-                        className={cn(
-                            "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
-                            pathname.startsWith(item.href) && item.href !== '#' && 'bg-accent text-accent-foreground'
-                        )}
-                    >
-                        <item.icon className="h-5 w-5" />
-                        <span className="sr-only">{item.label}</span>
-                    </Link>
-                    </TooltipTrigger>
-                    <TooltipContent side="right">{item.label}</TooltipContent>
-                </Tooltip>
+                <Link
+                    key={item.label}
+                    href={item.href}
+                    className={cn(
+                        "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary hover:bg-muted/30",
+                        pathname.startsWith(item.href) && item.href !== '#' && 'bg-primary/80 text-primary-foreground hover:bg-primary/90 hover:text-white'
+                    )}
+                >
+                    <item.icon className="h-5 w-5" />
+                    <span>{item.label}</span>
+                </Link>
             ))}
-        </TooltipProvider>
-      </div>
+        </nav>
     </aside>
   );
 }
