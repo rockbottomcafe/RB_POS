@@ -5,10 +5,17 @@ import { Logo } from "./Logo";
 
 const formatDuration = (seconds: number | null) => {
     if (seconds === null || seconds === undefined) return 'N/A';
+    if (seconds < 0) seconds = 0;
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = Math.floor(seconds % 60);
-    return [h, m, s].map(v => v.toString().padStart(2, '0')).join(':');
+    
+    let parts = [];
+    if (h > 0) parts.push(`${h}`.padStart(2, '0'));
+    parts.push(`${m}`.padStart(2, '0'));
+    parts.push(`${s}`.padStart(2, '0'));
+    
+    return parts.join(':');
 };
 
 export function PrintReceipt({ order, items, table }: { order: Order; items: OrderItem[]; table: Table }) {
