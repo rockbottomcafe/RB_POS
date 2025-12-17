@@ -15,18 +15,17 @@ const statusColors = {
 };
 
 const formatDuration = (seconds: number) => {
+  if (seconds < 0) seconds = 0;
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
   
   let parts = [];
-  if (h > 0) parts.push(`${h}h`);
-  if (m > 0) parts.push(`${m}m`);
+  if (h > 0) parts.push(`${h}`.padStart(2, '0'));
+  parts.push(`${m}`.padStart(2, '0'));
+  parts.push(`${s}`.padStart(2, '0'));
   
-  if (parts.length === 0 && seconds > 0) {
-    return "<1m";
-  }
-
-  return parts.join(' ');
+  return parts.join(':');
 };
 
 
@@ -43,12 +42,12 @@ const TableTimer = ({ occupiedAt }: { occupiedAt: string }) => {
     };
 
     updateTimer();
-    const interval = setInterval(updateTimer, 1000 * 60); // Update every minute
+    const interval = setInterval(updateTimer, 1000); // Update every second
     return () => clearInterval(interval);
   }, [occupiedAt]);
 
   return (
-    <div className="text-xs text-white/80 mt-1">
+    <div className="text-sm text-white/90 mt-1 font-mono tracking-wider">
       <span>{duration}</span>
     </div>
   );
