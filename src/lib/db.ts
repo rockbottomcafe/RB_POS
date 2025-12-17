@@ -85,12 +85,6 @@ function initializeDb() {
     db.exec('ALTER TABLE orders ADD COLUMN duration_seconds INTEGER');
   }
 
-  try {
-    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
-  } catch (error) {
-     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
-  }
-
   console.log('Database initialized successfully.');
 }
 
