@@ -23,7 +23,7 @@ export async function updateMenuItem(id: number, updates: Partial<MenuItem>) {
 
   const stmt = db.prepare(`UPDATE menu_items SET ${setClause} WHERE id = ?`);
   stmt.run(...values, id);
-  revalidatePath('/management');
+  revalidatePath('/management/items');
 }
 
 export async function bulkUploadMenu(buffer: ArrayBuffer) {
@@ -41,7 +41,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
                 name: item.name,
                 category: item.category,
                 price: parseFloat(item.price) || 0,
-                tax: parseFloat(item.tax) || 0.05,
+                tax: parseFloat(item.tax) || 0,
                 foodType: ['veg', 'non-veg'].includes(item.foodType) ? item.foodType : 'veg',
             });
         }
@@ -50,7 +50,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
 
   try {
     transaction(data);
-    revalidatePath('/management');
+    revalidatePath('/management/items');
     return { success: true, message: `${data.length} processed.` };
   } catch (error) {
     console.error(error);
@@ -175,10 +175,10 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     // Clear existing items and add new ones
     db.prepare('DELETE FROM order_items WHERE order_id = ?').run(order.id);
     
-    const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price) VALUES (?, ?, ?, ?)');
+    const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price, tax) VALUES (?, ?, ?, ?, ?)');
     const insertMany = db.transaction(() => {
         for (const item of items) {
-            insertItem.run(order!.id, item.id, item.quantity, item.price);
+            insertItem.run(order!.id, item.id, item.quantity, item.price, item.tax);
         }
     });
     insertMany();

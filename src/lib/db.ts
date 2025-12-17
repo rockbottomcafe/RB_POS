@@ -11,7 +11,7 @@ function initializeDb() {
       name TEXT NOT NULL,
       category TEXT NOT NULL,
       price REAL NOT NULL,
-      tax REAL NOT NULL DEFAULT 0.05,
+      tax REAL NOT NULL DEFAULT 0,
       foodType TEXT CHECK(foodType IN ('veg', 'non-veg')) NOT NULL
     );
 
@@ -41,6 +41,7 @@ function initializeDb() {
       menu_item_id INTEGER,
       quantity INTEGER NOT NULL,
       price REAL NOT NULL,
+      tax REAL NOT NULL,
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
     );
@@ -68,11 +69,11 @@ function initializeDb() {
         for (const item of items) insert.run(item.name, item.category, item.price, item.foodType, item.tax);
     });
     insertMany([
-        { name: 'Espresso', category: 'Coffee', price: 2.50, foodType: 'veg', tax: 0.05 },
-        { name: 'Latte', category: 'Coffee', price: 3.50, foodType: 'veg', tax: 0.05 },
-        { name: 'Chicken Sandwich', category: 'Sandwiches', price: 7.50, foodType: 'non-veg', tax: 0.05 },
-        { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0.05 },
-        { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
+        { name: 'Espresso', category: 'Coffee', price: 2.50, foodType: 'veg', tax: 0 },
+        { name: 'Latte', category: 'Coffee', price: 3.50, foodType: 'veg', tax: 0 },
+        { name: 'Chicken Sandwich', category: 'Sandwiches', price: 7.50, foodType: 'non-veg', tax: 0 },
+        { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0 },
+        { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0 },
     ]);
   }
 
@@ -82,6 +83,33 @@ function initializeDb() {
   } catch (error) {
     db.exec('ALTER TABLE orders ADD COLUMN duration_seconds INTEGER');
   }
+
+   // Add tax column to order_items table if it doesn't exist
+  try {
+    db.prepare('SELECT tax FROM order_items LIMIT 1').get();
+  } catch (error) {
+    db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
+  }
+
+  // Update tax column to have a default value
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS menu_items_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        category TEXT NOT NULL,
+        price REAL NOT NULL,
+        tax REAL NOT NULL DEFAULT 0,
+        foodType TEXT CHECK(foodType IN ('veg', 'non-veg')) NOT NULL
+      );
+    `);
+    db.exec('INSERT INTO menu_items_new (id, name, category, price, tax, foodType) SELECT id, name, category, price, COALESCE(tax, 0.05), foodType FROM menu_items;');
+    db.exec('DROP TABLE menu_items;');
+    db.exec('ALTER TABLE menu_items_new RENAME TO menu_items;');
+  } catch (e) {
+    // ignore if it fails, probably because it's already done
+  }
+
 
   console.log('Database initialized successfully.');
 }

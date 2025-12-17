@@ -36,5 +36,6 @@ export interface OrderItem {
   menu_item_id: number;
   quantity: number;
   price: number; // Price at the time of order
+  tax: number; // Tax at the time of order
   name: string; // From joined menu_item
 }

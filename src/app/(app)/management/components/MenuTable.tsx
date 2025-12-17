@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Save, Ban } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
-const EditableCell = ({ value, onSave }: { value: string | number; onSave: (newValue: string | number) => void }) => {
+const EditableCell = ({ value, onSave, type = 'text' }: { value: string | number; onSave: (newValue: string | number) => void; type?: string }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentValue, setCurrentValue] = useState(value);
   const [isPending, startTransition] = useTransition();
@@ -29,8 +29,8 @@ const EditableCell = ({ value, onSave }: { value: string | number; onSave: (newV
           value={currentValue}
           onChange={(e) => setCurrentValue(e.target.value)}
           className="h-8"
-          type={typeof value === 'number' ? 'number' : 'text'}
-          step={typeof value === 'number' ? '0.01' : undefined}
+          type={type}
+          step={type === 'number' ? '0.01' : undefined}
         />
         <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleSave} disabled={isPending}><Save className="w-4 h-4" /></Button>
         <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setIsEditing(false)}><Ban className="w-4 h-4" /></Button>
@@ -38,9 +38,19 @@ const EditableCell = ({ value, onSave }: { value: string | number; onSave: (newV
     );
   }
 
+  const displayValue = () => {
+    if (type === 'tax') {
+        return `${(typeof value === 'number' ? value : 0) * 100}%`;
+    }
+    if (typeof value === 'number') {
+        return `₹${value.toFixed(2)}`;
+    }
+    return value;
+  }
+
   return (
     <div onClick={() => setIsEditing(true)} className="cursor-pointer min-h-[32px] flex items-center">
-      {typeof value === 'number' ? `₹${value.toFixed(2)}` : value}
+      {displayValue()}
     </div>
   );
 };
@@ -65,6 +75,7 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
             <TableHead>Name</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
+            <TableHead>Tax</TableHead>
             <TableHead>Food Type</TableHead>
           </TableRow>
         </TableHeader>
@@ -78,7 +89,14 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
                 <EditableCell value={item.category} onSave={(newValue) => handleUpdate(item.id, { category: newValue as string })} />
               </TableCell>
               <TableCell>
-                <EditableCell value={item.price} onSave={(newValue) => handleUpdate(item.id, { price: parseFloat(newValue as string) })} />
+                <EditableCell value={item.price} type="number" onSave={(newValue) => handleUpdate(item.id, { price: parseFloat(newValue as string) })} />
+              </TableCell>
+               <TableCell>
+                <EditableCell 
+                    value={item.tax} 
+                    type="tax" 
+                    onSave={(newValue) => handleUpdate(item.id, { tax: parseFloat(newValue as string) / 100 })} 
+                />
               </TableCell>
               <TableCell>
                 <Select
