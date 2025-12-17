@@ -15,23 +15,35 @@ const statusColors = {
 };
 
 const formatDuration = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  return `${m} min`;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  
+  let parts = [];
+  if (h > 0) parts.push(`${h}h`);
+  if (m > 0) parts.push(`${m}m`);
+  
+  if (parts.length === 0 && seconds > 0) {
+    return "<1m";
+  }
+
+  return parts.join(' ');
 };
+
 
 const TableTimer = ({ occupiedAt }: { occupiedAt: string }) => {
   const [duration, setDuration] = useState('');
 
   useEffect(() => {
     const updateTimer = () => {
-      const occupiedTime = new Date(occupiedAt).getTime();
+       // Append 'Z' to indicate UTC and prevent local time conversion issues
+      const occupiedTime = new Date(occupiedAt.endsWith('Z') ? occupiedAt : occupiedAt + 'Z').getTime();
       const now = new Date().getTime();
-      const diffInSeconds = Math.floor((now - occupiedTime) / 1000);
+      const diffInSeconds = Math.max(0, Math.floor((now - occupiedTime) / 1000));
       setDuration(formatDuration(diffInSeconds));
     };
 
     updateTimer();
-    const interval = setInterval(updateTimer, 1000);
+    const interval = setInterval(updateTimer, 1000 * 60); // Update every minute
     return () => clearInterval(interval);
   }, [occupiedAt]);
 
