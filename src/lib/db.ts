@@ -86,12 +86,6 @@ function initializeDb() {
   }
 
   try {
-    db.prepare('SELECT tax FROM order_items LIMIT 1').get();
-  } catch (error) {
-    db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
-  }
-  
-  try {
     db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
   } catch (error) {
      db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
