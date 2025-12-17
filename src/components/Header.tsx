@@ -61,7 +61,7 @@ export function Header() {
     }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
        <div className='hidden sm:block'>
             <Logo />
        </div>
