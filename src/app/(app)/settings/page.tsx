@@ -1,11 +1,45 @@
-
+'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SettingsPage() {
+  const [logo, setLogo] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const savedLogo = localStorage.getItem('cafe-logo');
+    if (savedLogo) {
+      setLogo(savedLogo);
+    }
+  }, []);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setLogoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogo(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveAppearance = () => {
+    if (logo) {
+      localStorage.setItem('cafe-logo', logo);
+      toast({ title: 'Success', description: 'Appearance settings saved.' });
+      window.dispatchEvent(new Event('storage')); // Notify other components of storage change
+    }
+  };
+  
   return (
     <div className="space-y-6">
       <div>
@@ -69,12 +103,20 @@ export default function SettingsPage() {
             <CardContent className="space-y-4">
                 <div className="space-y-2">
                     <Label htmlFor="logo-upload">Upload Logo</Label>
-                    <Input id="logo-upload" type="file" className="max-w-xs" />
+                    <Input id="logo-upload" type="file" className="max-w-xs" onChange={handleFileChange} accept="image/*"/>
                     <p className="text-sm text-muted-foreground">
-                        The logo will appear on the print receipt.
+                        The logo will appear on the print receipt and header. Recommended size: 100x100px.
                     </p>
                 </div>
-                <Button>Save Appearance</Button>
+                 {logo && (
+                  <div className="space-y-2">
+                    <Label>Logo Preview</Label>
+                    <div className="w-24 h-24 relative bg-muted rounded-md flex items-center justify-center">
+                        <Image src={logo} alt="Logo preview" layout="fill" objectFit="contain" className="rounded-md" />
+                    </div>
+                  </div>
+                )}
+                <Button onClick={handleSaveAppearance}>Save Appearance</Button>
             </CardContent>
           </Card>
         </TabsContent>

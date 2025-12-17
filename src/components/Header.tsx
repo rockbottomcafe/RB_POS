@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { Bell, UtensilsCrossed, Package, PlusCircle, Phone } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Badge } from './ui/badge';
 import {
     DropdownMenu,
@@ -10,18 +10,48 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 
-const Logo = () => (
-    <Link href="/dashboard" className="flex items-center gap-2">
-        <div className="bg-red-600 text-white p-2 rounded-full">
-             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-coffee"><path d="M17 8h-7a4 4 0 0 0-4 4 4 4 0 0 0 4 4h7"/><path d="M20 8v8"/><path d="M16 16v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
-        </div>
-        <div>
-            <h1 className="text-lg font-bold text-foreground">Cafe Rock Bottom</h1>
-            <p className='text-xs text-muted-foreground'>COFFEE HOUSE</p>
-        </div>
-    </Link>
-)
+const DefaultLogo = () => (
+    <div className="bg-red-600 text-white p-2 rounded-full">
+         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-coffee"><path d="M17 8h-7a4 4 0 0 0-4 4 4 4 0 0 0 4 4h7"/><path d="M20 8v8"/><path d="M16 16v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
+    </div>
+);
+
+const Logo = () => {
+    const [logo, setLogo] = useState<string | null>(null);
+    const [isClient, setIsClient] = useState(false);
+
+    const updateLogo = () => {
+        const savedLogo = localStorage.getItem('cafe-logo');
+        setLogo(savedLogo);
+    };
+
+    useEffect(() => {
+        setIsClient(true);
+        updateLogo();
+        window.addEventListener('storage', updateLogo);
+        return () => {
+            window.removeEventListener('storage', updateLogo);
+        };
+    }, []);
+
+    return (
+        <Link href="/dashboard" className="flex items-center gap-2">
+            {isClient && logo ? (
+                <div className="w-10 h-10 relative">
+                    <Image src={logo} alt="Cafe Logo" layout="fill" objectFit="contain" className="rounded-md" />
+                </div>
+            ) : (
+                <DefaultLogo />
+            )}
+            <div>
+                <h1 className="text-lg font-bold text-foreground">Cafe Rock Bottom</h1>
+                <p className='text-xs text-muted-foreground'>COFFEE HOUSE</p>
+            </div>
+        </Link>
+    );
+};
 
 export function Header() {
     const [isClient, setIsClient] = useState(false);
@@ -67,7 +97,7 @@ export function Header() {
         </nav>}
       
       <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-        <Phone className='w-4 h-4 text-primary' />
+        <div className="w-4 h-4 text-primary" />
         <div>
             <div>Call For Support</div>
             <div className='font-bold text-foreground'>+91 8490900456</div>
