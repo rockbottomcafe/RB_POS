@@ -10,9 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Save, Ban } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
-const EditableCell = ({ value, onSave, type = 'text' }: { value: string | number; onSave: (newValue: string | number) => void; type?: string }) => {
+const EditableCell = ({ value, onSave, type = 'text', isTax = false }: { value: string | number; onSave: (newValue: string | number) => void; type?: string, isTax?: boolean }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [currentValue, setCurrentValue] = useState(value);
+  const [currentValue, setCurrentValue] = useState(isTax ? (Number(value) * 100).toString() : value);
   const [isPending, startTransition] = useTransition();
 
   const handleSave = () => {
@@ -39,7 +39,7 @@ const EditableCell = ({ value, onSave, type = 'text' }: { value: string | number
   }
 
   const displayValue = () => {
-    if (type === 'tax') {
+    if (isTax) {
         return `${(typeof value === 'number' ? value : 0) * 100}%`;
     }
     if (typeof value === 'number') {
@@ -75,7 +75,7 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
             <TableHead>Name</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
-            <TableHead>Tax</TableHead>
+            <TableHead>Tax (%)</TableHead>
             <TableHead>Food Type</TableHead>
           </TableRow>
         </TableHeader>
@@ -94,7 +94,8 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
                <TableCell>
                 <EditableCell 
                     value={item.tax} 
-                    type="tax" 
+                    type="number"
+                    isTax={true}
                     onSave={(newValue) => handleUpdate(item.id, { tax: parseFloat(newValue as string) / 100 })} 
                 />
               </TableCell>
