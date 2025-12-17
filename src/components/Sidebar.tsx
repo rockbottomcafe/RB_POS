@@ -14,7 +14,8 @@ import {
   Wifi,
   User,
   Table as TableIcon,
-  Coffee
+  Coffee,
+  History
 } from 'lucide-react';
 import {
   Tooltip,
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/floor-plan', label: 'Dine In', icon: TableIcon },
   { href: '/management/items', label: 'Menu Management', icon: BookOpen },
   { href: '/management/tables', label: 'Table Management', icon: Settings },
+  { href: '/history', label: 'Order History', icon: History },
   { href: '#', label: 'Reports', icon: BarChart },
   { href: '/settings', label: 'Settings', icon: Settings },
   { href: '#', label: 'Profile', icon: User },

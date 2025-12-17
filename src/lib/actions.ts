@@ -3,7 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { db } from './db';
-import type { MenuItem, Table, Order, OrderItem, FoodType, TableStatus, OrderStatus } from './types';
+import type { MenuItem, Table, Order, OrderItem, FoodType, TableStatus, OrderStatus, OrderHistoryItem } from './types';
 import * as xlsx from 'xlsx';
 
 // Menu Item Actions
@@ -272,4 +272,26 @@ export async function getDashboardStats() {
         liveOrders: liveOrders?.count || 0,
         totalDiscount: totalDiscount?.total || 0,
     };
+}
+
+// Order History Actions
+export async function getOrderHistory(): Promise<OrderHistoryItem[]> {
+    return db.prepare(`
+        SELECT o.*, t.name as tableName 
+        FROM orders o
+        JOIN floor_tables t ON o.table_id = t.id
+        WHERE o.status IN ('paid', 'cancelled', 'billed')
+        ORDER BY o.created_at DESC
+    `).all() as OrderHistoryItem[];
+}
+
+export async function deleteOrder(orderId: number): Promise<void> {
+    // We need to run this in a transaction to ensure both deletes succeed or fail together.
+    const transaction = db.transaction((id) => {
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(id);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(id);
+    });
+    
+    transaction(orderId);
+    revalidatePath('/history');
 }

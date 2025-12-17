@@ -38,3 +38,7 @@ export interface OrderItem {
   price: number; // Price at the time of order
   name: string; // From joined menu_item
 }
+
+export interface OrderHistoryItem extends Order {
+    tableName: string;
+}
