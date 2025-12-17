@@ -220,7 +220,7 @@ export function OrderSidebar({
                       type="number"
                       value={item.quantity}
                       onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                      className="w-12 h-8 text-center"
+                      className="w-16 h-8 text-center"
                     />
                     <Button
                       variant="outline"
