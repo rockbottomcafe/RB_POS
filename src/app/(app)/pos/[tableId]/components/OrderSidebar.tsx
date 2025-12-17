@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo, useTransition } from 'react';
+import { useMemo, useTransition, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -28,6 +28,50 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import type { TableStatus } from '@/lib/types';
+
+
+const formatDuration = (seconds: number) => {
+  if (seconds < 0) seconds = 0;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = Math.floor(seconds % 60);
+  
+  let parts = [];
+  if (h > 0) parts.push(`${h}`.padStart(2, '0'));
+  parts.push(`${m}`.padStart(2, '0'));
+  parts.push(`${s}`.padStart(2, '0'));
+  
+  return parts.join(':');
+};
+
+
+const OrderTimer = ({ occupiedAt }: { occupiedAt: string | null }) => {
+  const [duration, setDuration] = useState('00:00');
+
+  useEffect(() => {
+    if (!occupiedAt) {
+        setDuration('00:00');
+        return;
+    };
+
+    const updateTimer = () => {
+      const occupiedTime = new Date(occupiedAt.endsWith('Z') ? occupiedAt : occupiedAt + 'Z').getTime();
+      const now = new Date().getTime();
+      const diffInSeconds = Math.max(0, Math.floor((now - occupiedTime) / 1000));
+      setDuration(formatDuration(diffInSeconds));
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000); // Update every second
+    return () => clearInterval(interval);
+  }, [occupiedAt]);
+
+  return (
+    <span className="font-mono tracking-wider">{duration}</span>
+  );
+};
+
 
 type OrderItem = {
   id: number;
@@ -41,6 +85,8 @@ type OrderSidebarProps = {
   onUpdateQuantity: (itemId: number, quantity: number) => void;
   onClearOrder: () => void;
   tableId: number;
+  tableStatus: TableStatus;
+  tableOccupiedAt: string | null;
   orderId?: number;
   discount: number;
   onDiscountChange: (discount: number) => void;
@@ -51,6 +97,8 @@ export function OrderSidebar({
   onUpdateQuantity,
   onClearOrder,
   tableId,
+  tableStatus,
+  tableOccupiedAt,
   orderId,
   discount,
   onDiscountChange,
@@ -154,7 +202,7 @@ export function OrderSidebar({
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="h-[40vh] pr-4">
+        <ScrollArea className="h-[35vh] pr-4">
           {orderItems.length === 0 ? (
             <p className="text-muted-foreground">No items in order.</p>
           ) : (
@@ -212,6 +260,10 @@ export function OrderSidebar({
           <div className="flex justify-between font-bold text-lg">
             <span>Total</span>
             <span>₹{total.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between text-muted-foreground">
+            <span>Duration</span>
+            <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
           </div>
         </div>
       </CardContent>

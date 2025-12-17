@@ -141,6 +141,8 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
           onUpdateQuantity={updateQuantity}
           onClearOrder={handleClearOrder}
           tableId={table.id}
+          tableStatus={table.status}
+          tableOccupiedAt={table.occupied_at}
           orderId={initialOrder?.id}
           discount={discount}
           onDiscountChange={setDiscount}
