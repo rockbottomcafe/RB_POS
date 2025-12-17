@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useTransition } from 'react';
@@ -230,11 +231,21 @@ export function OrderSidebar({
           >
             Print Bill
           </Button>
-          <AlertDialog>
+          <Button
+            className="w-full"
+            onClick={handleFinalizeBill}
+            disabled={isPending || !orderId}
+            variant="default"
+          >
+            Finalize & Pay
+          </Button>
+        </div>
+         <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
                 variant="destructive"
                 className="w-full"
+                size="sm"
                 disabled={isPending}
               >
                 Clear Order
@@ -249,20 +260,11 @@ export function OrderSidebar({
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>No</AlertDialogCancel>
                 <AlertDialogAction onClick={onClearOrder}>Yes, Clear</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-        </div>
-        <Button
-          className="w-full"
-          onClick={handleFinalizeBill}
-          disabled={isPending || !orderId}
-          variant="default"
-        >
-          Finalize & Pay
-        </Button>
       </CardFooter>
     </Card>
   );

@@ -122,7 +122,7 @@ export async function getTableDetails(tableId: number): Promise<{table: Table | 
     const table = db.prepare('SELECT * FROM floor_tables WHERE id = ?').get(tableId) as Table | null;
     if (!table) return { table: null, order: null, items: [] };
 
-    const order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
+    const order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status IN ('open', 'billed')").get(tableId) as Order | null;
     let items: OrderItem[] = [];
     if (order) {
         items = db.prepare(`
@@ -149,7 +149,7 @@ export async function getOrderForPrint(orderId: number): Promise<{order: Order; 
 }
 
 export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number }[], discount: number) {
-    let order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
+    let order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status IN ('open', 'billed')").get(tableId) as Order | null;
 
     if (items.length === 0) {
         if (order) {
@@ -227,6 +227,7 @@ export async function finalizeBill(orderId: number, tableId: number) {
 }
 
 export async function markAsBilled(orderId: number, tableId: number) {
+    db.prepare("UPDATE orders SET status = 'billed' WHERE id = ?").run(orderId);
     await updateTableStatus(tableId, 'Billed');
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');

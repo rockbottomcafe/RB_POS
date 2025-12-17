@@ -1,6 +1,7 @@
+
 export type FoodType = 'veg' | 'non-veg';
 export type TableStatus = 'Vacant' | 'Occupied' | 'Billed';
-export type OrderStatus = 'open' | 'paid' | 'cancelled';
+export type OrderStatus = 'open' | 'billed' | 'paid' | 'cancelled';
 
 export interface MenuItem {
   id: number;
