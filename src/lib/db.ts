@@ -49,28 +49,12 @@ function initializeDb() {
   `);
 
   // --- MIGRATION LOGIC ---
-  // Add 'tax' column to 'order_items' if it doesn't exist
-  try {
-    db.prepare('SELECT tax FROM order_items LIMIT 1').get();
-  } catch (error) {
-    console.log("Migrating 'order_items' table: adding 'tax' column.");
-    db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
-  }
-  
-  // Add 'occupied_at' to 'floor_tables' if it doesn't exist
-  try {
-    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
-  } catch (error) {
+  const tableInfo = db.prepare("PRAGMA table_info(floor_tables)").all();
+  const columnExists = tableInfo.some((col: any) => col.name === 'occupied_at');
+
+  if (!columnExists) {
     console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
-  }
-  
-  // Add 'tax' to 'menu_items' if it doesn't exist
-  try {
-    db.prepare('SELECT tax FROM menu_items LIMIT 1').get();
-  } catch (error) {
-    console.log("Migrating 'menu_items' table: adding 'tax' column.");
-    db.exec('ALTER TABLE menu_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
   }
 
 
@@ -96,11 +80,11 @@ function initializeDb() {
         for (const item of items) insert.run(item.name, item.category, item.price, item.foodType, item.tax);
     });
     insertMany([
-        { name: 'Espresso', category: 'Coffee', price: 2.50, foodType: 'veg', tax: 0 },
-        { name: 'Latte', category: 'Coffee', price: 3.50, foodType: 'veg', tax: 0 },
-        { name: 'Chicken Sandwich', category: 'Sandwiches', price: 7.50, foodType: 'non-veg', tax: 0 },
-        { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0 },
-        { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0 },
+        { name: 'Espresso', category: 'Coffee', price: 2.50, foodType: 'veg', tax: 0.05 },
+        { name: 'Latte', category: 'Coffee', price: 3.50, foodType: 'veg', tax: 0.05 },
+        { name: 'Chicken Sandwich', category: 'Sandwiches', price: 7.50, foodType: 'non-veg', tax: 0.1 },
+        { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0.05 },
+        { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
     ]);
   }
 
