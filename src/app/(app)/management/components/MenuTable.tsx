@@ -8,6 +8,7 @@ import { updateMenuItem } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Save, Ban } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 const EditableCell = ({ value, onSave }: { value: string | number; onSave: (newValue: string | number) => void }) => {
   const [isEditing, setIsEditing] = useState(false);
