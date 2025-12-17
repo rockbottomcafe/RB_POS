@@ -29,6 +29,7 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
     }, [logoLoaded, handlePrint]);
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const discount = order.discount || 0;
 
     return (
         <div style={{ width: '80mm', fontFamily: 'monospace', color: 'black', padding: '10px' }}>
@@ -68,6 +69,12 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
                     <span>Subtotal:</span>
                     <span>₹{subtotal.toFixed(2)}</span>
                 </div>
+                {discount > 0 && (
+                    <div className="flex justify-between">
+                        <span>Discount:</span>
+                        <span>-₹{discount.toFixed(2)}</span>
+                    </div>
+                )}
                  <hr className="border-dashed border-black my-1"/>
                 <div className="flex justify-between font-bold text-base">
                     <span>TOTAL:</span>

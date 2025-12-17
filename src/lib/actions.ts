@@ -148,7 +148,7 @@ export async function getOrderForPrint(orderId: number): Promise<{order: Order; 
     return { order, items, table };
 }
 
-export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number }[]) {
+export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number }[], discount: number) {
     let order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
 
     if (items.length === 0) {
@@ -163,7 +163,7 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     }
 
     if (!order) {
-        const result = db.prepare('INSERT INTO orders (table_id, total) VALUES (?, 0)').run(tableId);
+        const result = db.prepare('INSERT INTO orders (table_id, total, discount) VALUES (?, 0, 0)').run(tableId);
         order = db.prepare('SELECT * FROM orders WHERE id = ?').get(result.lastInsertRowid) as Order;
         await updateTableStatus(tableId, 'Occupied');
     }
@@ -184,9 +184,10 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     transaction(items);
     
     // Recalculate total
-    const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const grandTotal = subtotal - discount;
 
-    db.prepare('UPDATE orders SET total = ? WHERE id = ?').run(grandTotal, order.id);
+    db.prepare('UPDATE orders SET total = ?, discount = ? WHERE id = ?').run(grandTotal, discount, order.id);
 
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');
@@ -239,12 +240,14 @@ export async function getDashboardStats() {
     const dineInSales = db.prepare("SELECT SUM(o.total) as total FROM orders o JOIN floor_tables t ON o.table_id = t.id WHERE o.status = 'paid'").get() as { total: number };
     const activeTables = db.prepare("SELECT COUNT(*) as count FROM floor_tables WHERE status != 'Vacant'").get() as { count: number };
     const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open'").get() as { count: number };
-    
+    const totalDiscount = db.prepare("SELECT SUM(discount) as total FROM orders WHERE status = 'paid'").get() as { total: number };
+
     return {
         totalSales: totalSales?.total || 0,
         totalInvoices: totalInvoices?.count || 0,
         dineInSales: dineInSales?.total || 0,
         activeTables: activeTables?.count || 0,
         liveOrders: liveOrders?.count || 0,
+        totalDiscount: totalDiscount?.total || 0,
     };
 }

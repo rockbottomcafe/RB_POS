@@ -26,6 +26,7 @@ export interface Order {
   status: OrderStatus;
   created_at: string;
   duration_seconds: number | null;
+  discount: number | null;
 }
 
 export interface OrderItem {

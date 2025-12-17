@@ -37,6 +37,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
         }
     })
   );
+  const [discount, setDiscount] = useState(initialOrder?.discount || 0);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [isPending, startTransition] = useTransition();
@@ -78,6 +79,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   const handleClearOrder = () => {
     if (!initialOrder?.id) {
         setCurrentOrder([]);
+        setDiscount(0);
         toast({ title: 'Success', description: 'Order cleared.' });
         return;
     }
@@ -130,6 +132,8 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
           onClearOrder={handleClearOrder}
           tableId={table.id}
           orderId={initialOrder?.id}
+          discount={discount}
+          onDiscountChange={setDiscount}
         />
       </div>
     </div>

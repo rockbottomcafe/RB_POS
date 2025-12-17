@@ -8,6 +8,8 @@ import { finalizeBill, markAsBilled, modifyOrder } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 type OrderItem = {
   id: number;
@@ -22,19 +24,22 @@ type OrderSidebarProps = {
   onClearOrder: () => void;
   tableId: number;
   orderId?: number;
+  discount: number;
+  onDiscountChange: (discount: number) => void;
 };
 
-export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, tableId, orderId }: OrderSidebarProps) {
+export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, tableId, orderId, discount, onDiscountChange }: OrderSidebarProps) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const { toast } = useToast();
 
-  const total = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0), [orderItems]);
+  const subtotal = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0), [orderItems]);
+  const total = useMemo(() => subtotal - discount, [subtotal, discount]);
 
   const handlePlaceOrder = () => {
     startTransition(async () => {
       const orderData = orderItems.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }));
-      const result = await modifyOrder(tableId, orderData);
+      const result = await modifyOrder(tableId, orderData, discount);
       if (result) {
         toast({ title: 'Success', description: 'Order placed/updated successfully.' });
         router.refresh();
@@ -118,6 +123,22 @@ export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, table
         </ScrollArea>
         <Separator className="my-4" />
         <div className="space-y-2">
+           <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>₹{subtotal.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <Label htmlFor="discount">Discount</Label>
+            <Input 
+                id="discount"
+                type="number"
+                value={discount}
+                onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
+                className="w-24 h-8"
+                placeholder="0.00"
+            />
+          </div>
+          <Separator className="my-2" />
           <div className="flex justify-between font-bold text-lg">
             <span>Total</span>
             <span>₹{total.toFixed(2)}</span>

@@ -21,6 +21,7 @@ type DashboardClientProps = {
     dineInSales: number;
     activeTables: number;
     liveOrders: number;
+    totalDiscount: number;
   };
   mostOrderItems: { name: string; qty: number }[];
 };
@@ -34,7 +35,7 @@ export function DashboardClient({ stats, mostOrderItems }: DashboardClientProps)
     { title: 'Cash Payment Sales', value: `₹${stats.totalSales.toFixed(2)}` },
     { title: 'Card Payment Sales', value: `₹0.00` },
     { title: 'Active Table', value: stats.activeTables },
-    { title: 'Total Given Discount', value: `₹0.00` },
+    { title: 'Total Given Discount', value: `₹${stats.totalDiscount.toFixed(2)}` },
     { title: 'Live Total No. of Orders', value: stats.liveOrders },
   ];
 

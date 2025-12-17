@@ -32,6 +32,7 @@ function initializeDb() {
       status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       duration_seconds INTEGER,
+      discount REAL DEFAULT 0,
       FOREIGN KEY (table_id) REFERENCES floor_tables(id)
     );
 
@@ -48,19 +49,14 @@ function initializeDb() {
 
   // --- MIGRATION LOGIC ---
   const tableInfo = db.prepare("PRAGMA table_info(floor_tables)").all();
-  const columnExists = tableInfo.some((col: any) => col.name === 'occupied_at');
-
-  if (!columnExists) {
+  if (!tableInfo.some((col: any) => col.name === 'occupied_at')) {
     console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
   }
   
-  // Drop tax column from menu_items if it exists
   const menuItemsInfo = db.prepare("PRAGMA table_info(menu_items)").all();
   if (menuItemsInfo.some((col: any) => col.name === 'tax')) {
-    console.log("Migrating 'menu_items' table: dropping 'tax' column.");
-    // SQLite doesn't support DROP COLUMN directly in older versions.
-    // A common workaround is to recreate the table.
+    console.log("Migrating 'menu_items' table: dropping 'tax' column by recreating table.");
     db.exec(`
       CREATE TABLE menu_items_new (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -76,31 +72,51 @@ function initializeDb() {
     `);
   }
 
-  // Drop tax_amount from orders if it exists
   const ordersInfo = db.prepare("PRAGMA table_info(orders)").all();
-  if (ordersInfo.some((col: any) => col.name === 'tax_amount')) {
-    console.log("Migrating 'orders' table: dropping 'tax_amount' column.");
-    db.exec(`
-      CREATE TABLE orders_new (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        table_id INTEGER,
-        total REAL NOT NULL,
-        status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        duration_seconds INTEGER,
-        FOREIGN KEY (table_id) REFERENCES floor_tables(id)
-      );
-      INSERT INTO orders_new (id, table_id, total, status, created_at, duration_seconds)
-      SELECT id, table_id, total, status, created_at, duration_seconds FROM orders;
-      DROP TABLE orders;
-      ALTER TABLE orders_new RENAME TO orders;
-    `);
+  if (!ordersInfo.some((col: any) => col.name === 'discount') || ordersInfo.some((col: any) => col.name === 'tax_amount')) {
+    console.log("Migrating 'orders' table: adding 'discount' and removing 'tax_amount' by recreating table.");
+    db.transaction(() => {
+        db.exec(`
+        CREATE TABLE orders_new (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            table_id INTEGER,
+            total REAL NOT NULL,
+            status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            duration_seconds INTEGER,
+            discount REAL DEFAULT 0,
+            FOREIGN KEY (table_id) REFERENCES floor_tables(id)
+        );
+        `);
+        
+        // Check if the old table has data before trying to copy it
+        const row = db.prepare('SELECT count(*) as count FROM orders').get() as { count: number };
+
+        if (row.count > 0) {
+            // If the old table has tax_amount, we can try to preserve some data, otherwise just a clean insert.
+            const hasTaxAmount = ordersInfo.some(col => col.name === 'tax_amount');
+            if (hasTaxAmount) {
+                db.exec(`
+                INSERT INTO orders_new (id, table_id, total, status, created_at, duration_seconds, discount)
+                SELECT id, table_id, total, status, created_at, duration_seconds, 0 FROM orders;
+                `);
+            } else {
+                 db.exec(`
+                INSERT INTO orders_new (id, table_id, total, status, created_at, duration_seconds, discount)
+                SELECT id, table_id, total, status, created_at, duration_seconds, discount FROM orders;
+                `);
+            }
+        }
+        
+        db.exec('DROP TABLE orders;');
+        db.exec('ALTER TABLE orders_new RENAME TO orders;');
+    })();
   }
 
-  // Drop tax from order_items if it exists
+
   const orderItemsInfo = db.prepare("PRAGMA table_info(order_items)").all();
   if (orderItemsInfo.some((col: any) => col.name === 'tax')) {
-    console.log("Migrating 'order_items' table: dropping 'tax' column.");
+    console.log("Migrating 'order_items' table: dropping 'tax' column by recreating table.");
      db.exec(`
       CREATE TABLE order_items_new (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
