@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { LayoutGrid, ClipboardList, Settings, Table, List } from 'lucide-react';
+import { LayoutGrid, ClipboardList, Settings, Table } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useEffect, useState } from 'react';
 
 
 const Logo = () => (
@@ -25,6 +26,11 @@ const Logo = () => (
 
 export function Header() {
   const pathname = usePathname();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const navLinks = [
     { href: '/floor-plan', label: 'Floor Plan', icon: LayoutGrid },
@@ -49,33 +55,37 @@ export function Header() {
               {link.label}
             </Link>
           ))}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className={cn("text-foreground/60 hover:text-foreground/80 focus:ring-0", (pathname.startsWith('/management')) && 'text-foreground')}>
-                  Management
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Management</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/management/items"><ClipboardList className="mr-2"/> Menu Items</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/management/tables"><Table className="mr-2"/> Table Management</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="text-foreground/60 hover:text-foreground/80 focus:ring-0">
-                  <Settings />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>Settings</DropdownMenuLabel>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          {isClient && (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className={cn("text-foreground/60 hover:text-foreground/80 focus:ring-0", (pathname.startsWith('/management')) && 'text-foreground')}>
+                    Management
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Management</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/management/items"><ClipboardList className="mr-2"/> Menu Items</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/management/tables"><Table className="mr-2"/> Table Management</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="text-foreground/60 hover:text-foreground/80 focus:ring-0">
+                    <Settings />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuLabel>Settings</DropdownMenuLabel>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
         </nav>
       </div>
     </header>
