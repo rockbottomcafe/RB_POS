@@ -1,3 +1,4 @@
+
 'use client';
 import type { Table as TableType } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -16,16 +17,8 @@ const statusColors = {
 
 const formatDuration = (seconds: number) => {
   if (seconds < 0) seconds = 0;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  
-  let parts = [];
-  if (h > 0) parts.push(`${h}`.padStart(2, '0'));
-  parts.push(`${m}`.padStart(2, '0'));
-  parts.push(`${s}`.padStart(2, '0'));
-  
-  return parts.join(':');
+  const m = Math.round(seconds / 60);
+  return `${m} min`;
 };
 
 

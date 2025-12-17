@@ -89,7 +89,7 @@ export async function updateTableStatus(id: number, status: TableStatus) {
     let occupiedAtClause = "";
     if (status === 'Occupied') {
         // Only set occupied_at if it's currently NULL
-        occupiedAtClause = ", occupied_at = COALESCE(occupied_at, CURRENT_TIMESTAMP)";
+        occupiedAtClause = ", occupied_at = COALESCE(occupied_at, datetime('now'))";
     } else if (status === 'Vacant') {
         occupiedAtClause = ", occupied_at = NULL";
     }
@@ -156,11 +156,21 @@ export async function getOrderForPrint(orderId: number): Promise<{order: Order; 
     if (!order) return null;
     
     const table = db.prepare('SELECT * FROM floor_tables WHERE id = ?').get(order.table_id) as Table;
+    if (!table) return null;
+
     const items = db.prepare(`
         SELECT oi.*, mi.name FROM order_items oi
         JOIN menu_items mi ON oi.menu_item_id = mi.id
         WHERE oi.order_id = ?
     `).all(orderId) as OrderItem[];
+
+    // If the order is not yet paid, calculate the current duration for the print.
+    if (order.status !== 'paid' && table.occupied_at) {
+        const occupiedTime = new Date(table.occupied_at.endsWith('Z') ? table.occupied_at : table.occupied_at + 'Z').getTime();
+        const now = new Date().getTime();
+        order.duration_seconds = Math.floor((now - occupiedTime) / 1000);
+    }
+
 
     return { order, items, table };
 }
