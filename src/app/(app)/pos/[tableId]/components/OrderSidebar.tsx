@@ -230,12 +230,10 @@ export function OrderSidebar({
           >
             Print Bill
           </Button>
-
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button
                 variant="destructive"
-                size="sm"
                 className="w-full"
                 disabled={isPending}
               >
