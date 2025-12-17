@@ -42,7 +42,7 @@ function initializeDb() {
       menu_item_id INTEGER,
       quantity INTEGER NOT NULL,
       price REAL NOT NULL,
-      -- The 'tax' column might be missing in older DBs, we'll add it below
+      tax REAL NOT NULL DEFAULT 0,
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
     );
