@@ -10,6 +10,14 @@ const dbPath = path.join(dbDir, 'local.db');
 // Ensure the directory exists
 fs.mkdirSync(dbDir, { recursive: true });
 
+// In development, delete the DB file to ensure schema changes are applied.
+// This will reset the database on every server restart.
+if (process.env.NODE_ENV === 'development' && fs.existsSync(dbPath)) {
+  fs.unlinkSync(dbPath);
+  console.log('Deleted existing database for development.');
+}
+
+
 export const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 
@@ -38,7 +46,7 @@ function initializeDb() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       table_id INTEGER,
       total REAL NOT NULL,
-      status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
+      status TEXT CHECK(status IN ('open', 'paid', 'cancelled', 'billed')) NOT NULL DEFAULT 'open',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       duration_seconds INTEGER,
       discount REAL DEFAULT 0,
@@ -91,26 +99,6 @@ function initializeDb() {
     ]);
   }
 
-  // Migration for occupied_at column
-  try {
-    const tableInfo = db.prepare("PRAGMA table_info(floor_tables)").all() as {name: string}[];
-    if (!tableInfo.some(col => col.name === 'occupied_at')) {
-        db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
-    }
-  } catch (err) {
-      console.error('Error during floor_tables migration:', err);
-  }
-
-  // Migration for discount column
-  try {
-      const orderTableInfo = db.prepare("PRAGMA table_info(orders)").all() as { name: string }[];
-      if (!orderTableInfo.some(col => col.name === 'discount')) {
-          db.exec('ALTER TABLE orders ADD COLUMN discount REAL DEFAULT 0');
-      }
-  } catch (err) {
-      console.error('Error during orders migration:', err);
-  }
-
   console.log('Database initialized successfully.');
 }
 
@@ -119,3 +107,7 @@ try {
 } catch (error) {
     console.error("Failed to initialize database:", error);
 }
+
+// Since db-client is a server-only module, we can export the initialized db directly
+// This avoids issues with module loading order.
+export { db as default } from './db-client';
