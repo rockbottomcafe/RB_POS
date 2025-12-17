@@ -3,7 +3,6 @@ import type { Table as TableType } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Timer } from 'lucide-react';
 
 interface TableProps extends React.HTMLAttributes<HTMLDivElement> {
   table: TableType;
@@ -16,10 +15,8 @@ const statusColors = {
 };
 
 const formatDuration = (seconds: number) => {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  return [h, m, s].map(v => v.toString().padStart(2, '0')).join(':');
+  const m = Math.floor(seconds / 60);
+  return `${m} min`;
 };
 
 const TableTimer = ({ occupiedAt }: { occupiedAt: string }) => {
@@ -39,8 +36,7 @@ const TableTimer = ({ occupiedAt }: { occupiedAt: string }) => {
   }, [occupiedAt]);
 
   return (
-    <div className="flex items-center gap-1 text-xs text-white/80 mt-1">
-      <Timer className="w-3 h-3" />
+    <div className="text-xs text-white/80 mt-1">
       <span>{duration}</span>
     </div>
   );
