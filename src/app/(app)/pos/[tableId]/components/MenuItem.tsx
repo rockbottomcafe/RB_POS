@@ -33,7 +33,11 @@ export function MenuItem({ item, onAddToOrder }: MenuItemProps) {
         <p className="text-sm text-muted-foreground">{item.category}</p>
       </CardContent>
       <CardFooter>
-        <Button className="w-full" variant="outline" onClick={() => onAddToOrder(item)}>
+        <Button 
+          className="w-full transition-transform duration-150 ease-in-out hover:scale-105 active:scale-95" 
+          variant="outline" 
+          onClick={() => onAddToOrder(item)}
+        >
           Add to Order
         </Button>
       </CardFooter>
