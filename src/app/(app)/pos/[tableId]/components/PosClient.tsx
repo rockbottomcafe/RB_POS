@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { clearOrderAndResetTable } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 
 type CurrentOrderItem = {
   id: number;
@@ -98,7 +100,15 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <div className="lg:col-span-2">
-        <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
+        <div className="flex justify-between items-center">
+            <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
+            <Button asChild variant="outline">
+                <Link href="/floor-plan">
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Biller
+                </Link>
+            </Button>
+        </div>
         <div className="my-4 flex flex-col sm:flex-row gap-4">
           <Input
             placeholder="Search menu..."
