@@ -31,7 +31,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
             name: item.name,
             price: item.price,
             quantity: item.quantity,
-            tax: menuItem?.tax || 0.05,
+            tax: item.tax, // Use tax from the order item
             foodType: menuItem?.foodType || 'veg',
         }
     })
