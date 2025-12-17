@@ -1,6 +1,6 @@
 'use client';
 import type { Order, OrderItem, Table } from "@/lib/types";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Logo } from "./Logo";
 
 const formatDuration = (seconds: number | null) => {
@@ -14,15 +14,19 @@ const formatDuration = (seconds: number | null) => {
 export function PrintReceipt({ order, items, table }: { order: Order; items: OrderItem[]; table: Table }) {
     const [logoLoaded, setLogoLoaded] = useState(false);
 
-    useEffect(() => {
-      if (logoLoaded) {
-        // Delay print slightly to ensure images are rendered
+    const handlePrint = useCallback(() => {
+        // Delay print slightly to ensure all content (especially images) is rendered
         const timer = setTimeout(() => {
             window.print();
-        }, 100); 
+        }, 150); // A small delay can help
         return () => clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+      if (logoLoaded) {
+        handlePrint();
       }
-    }, [logoLoaded]);
+    }, [logoLoaded, handlePrint]);
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
