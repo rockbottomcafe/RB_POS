@@ -102,7 +102,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
       <div className="lg:col-span-2">
         <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
-            <Button asChild variant="outline">
+            <Button asChild>
                 <Link href="/floor-plan">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Biller
