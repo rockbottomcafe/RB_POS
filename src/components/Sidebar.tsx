@@ -29,7 +29,7 @@ const navItems = [
   { href: '/management/items', label: 'Menu Management', icon: BookOpen },
   { href: '/management/tables', label: 'Table Management', icon: Settings },
   { href: '#', label: 'Reports', icon: BarChart },
-  { href: '#', label: 'Settings', icon: Settings },
+  { href: '/settings', label: 'Settings', icon: Settings },
   { href: '#', label: 'Profile', icon: User },
   { href: '#', label: 'Help', icon: HelpCircle },
 ];
@@ -54,7 +54,7 @@ export function Sidebar() {
                         href={item.href}
                         className={cn(
                             "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
-                            pathname.startsWith(item.href) && 'bg-accent text-accent-foreground'
+                            pathname.startsWith(item.href) && item.href !== '#' && 'bg-accent text-accent-foreground'
                         )}
                     >
                         <item.icon className="h-5 w-5" />
