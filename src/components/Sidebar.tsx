@@ -13,7 +13,8 @@ import {
   BarChart,
   Wifi,
   User,
-  Table as TableIcon
+  Table as TableIcon,
+  Coffee
 } from 'lucide-react';
 import {
   Tooltip,
@@ -43,7 +44,7 @@ export function Sidebar() {
           href="#"
           className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
         >
-          <div className='font-bold text-sm'>BP</div>
+          <Coffee className="h-5 w-5" />
         </Link>
         <TooltipProvider>
             {navItems.map((item) => (
