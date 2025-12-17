@@ -1,3 +1,4 @@
+
 'use server';
 
 import { db as dbClient } from './db-client';
@@ -77,39 +78,24 @@ function initializeDb() {
     ]);
   }
 
-  // Add duration_seconds column to orders table if it doesn't exist
+  // Add columns if they don't exist - for backwards compatibility
   try {
     db.prepare('SELECT duration_seconds FROM orders LIMIT 1').get();
   } catch (error) {
     db.exec('ALTER TABLE orders ADD COLUMN duration_seconds INTEGER');
   }
 
-   // Add tax column to order_items table if it doesn't exist
   try {
     db.prepare('SELECT tax FROM order_items LIMIT 1').get();
   } catch (error) {
     db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
   }
-
-  // Update tax column to have a default value
+  
   try {
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS menu_items_new (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        category TEXT NOT NULL,
-        price REAL NOT NULL,
-        tax REAL NOT NULL DEFAULT 0,
-        foodType TEXT CHECK(foodType IN ('veg', 'non-veg')) NOT NULL
-      );
-    `);
-    db.exec('INSERT INTO menu_items_new (id, name, category, price, tax, foodType) SELECT id, name, category, price, COALESCE(tax, 0.05), foodType FROM menu_items;');
-    db.exec('DROP TABLE menu_items;');
-    db.exec('ALTER TABLE menu_items_new RENAME TO menu_items;');
-  } catch (e) {
-    // ignore if it fails, probably because it's already done
+    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
+  } catch (error) {
+     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
   }
-
 
   console.log('Database initialized successfully.');
 }

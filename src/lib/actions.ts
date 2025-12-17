@@ -1,3 +1,4 @@
+
 'use server';
 
 import { revalidatePath } from 'next/cache';
@@ -176,12 +177,12 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     db.prepare('DELETE FROM order_items WHERE order_id = ?').run(order.id);
     
     const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price, tax) VALUES (?, ?, ?, ?, ?)');
-    const insertMany = db.transaction(() => {
-        for (const item of items) {
+    const transaction = db.transaction((orderItems) => {
+        for (const item of orderItems) {
             insertItem.run(order!.id, item.id, item.quantity, item.price, item.tax);
         }
     });
-    insertMany();
+    transaction(items);
     
     // Recalculate total
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
