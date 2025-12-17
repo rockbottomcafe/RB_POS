@@ -14,7 +14,6 @@ type OrderItem = {
   name: string;
   price: number;
   quantity: number;
-  tax: number;
 };
 
 type OrderSidebarProps = {
@@ -30,13 +29,11 @@ export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, table
   const router = useRouter();
   const { toast } = useToast();
 
-  const subtotal = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0), [orderItems]);
-  const taxAmount = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.tax * item.quantity, 0), [orderItems]);
-  const total = useMemo(() => subtotal + taxAmount, [subtotal, taxAmount]);
+  const total = useMemo(() => orderItems.reduce((acc, item) => acc + item.price * item.quantity, 0), [orderItems]);
 
   const handlePlaceOrder = () => {
     startTransition(async () => {
-      const orderData = orderItems.map(item => ({ id: item.id, quantity: item.quantity, price: item.price, tax: item.tax }));
+      const orderData = orderItems.map(item => ({ id: item.id, quantity: item.quantity, price: item.price }));
       const result = await modifyOrder(tableId, orderData);
       if (result) {
         toast({ title: 'Success', description: 'Order placed/updated successfully.' });
@@ -98,14 +95,6 @@ export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, table
         </ScrollArea>
         <Separator className="my-4" />
         <div className="space-y-2">
-          <div className="flex justify-between">
-            <span>Subtotal</span>
-            <span>₹{subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Tax</span>
-            <span>₹{taxAmount.toFixed(2)}</span>
-          </div>
           <div className="flex justify-between font-bold text-lg">
             <span>Total</span>
             <span>₹{total.toFixed(2)}</span>

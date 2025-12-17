@@ -56,10 +56,6 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
                     <span>Subtotal:</span>
                     <span>₹{subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between">
-                    <span>Tax:</span>
-                    <span>₹{order.tax_amount.toFixed(2)}</span>
-                </div>
                  <hr className="border-dashed border-black my-1"/>
                 <div className="flex justify-between font-bold text-base">
                     <span>TOTAL:</span>

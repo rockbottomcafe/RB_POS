@@ -33,7 +33,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
   const sheet = workbook.Sheets[sheetName];
   const data = xlsx.utils.sheet_to_json(sheet) as any[];
 
-  const insert = db.prepare('INSERT INTO menu_items (name, category, price, tax, foodType) VALUES (@name, @category, @price, @tax, @foodType)');
+  const insert = db.prepare('INSERT INTO menu_items (name, category, price, foodType) VALUES (@name, @category, @price, @foodType)');
   const transaction = db.transaction((items) => {
     for (const item of items) {
         // Basic validation
@@ -42,7 +42,6 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
                 name: item.name,
                 category: item.category,
                 price: parseFloat(item.price) || 0,
-                tax: parseFloat(item.tax) || 0,
                 foodType: ['veg', 'non-veg'].includes(item.foodType) ? item.foodType : 'veg',
             });
         }
@@ -149,7 +148,7 @@ export async function getOrderForPrint(orderId: number): Promise<{order: Order; 
     return { order, items, table };
 }
 
-export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number, tax: number }[]) {
+export async function modifyOrder(tableId: number, items: { id: number, quantity: number, price: number }[]) {
     let order = db.prepare("SELECT * FROM orders WHERE table_id = ? AND status = 'open'").get(tableId) as Order | null;
 
     if (items.length === 0) {
@@ -164,7 +163,7 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     }
 
     if (!order) {
-        const result = db.prepare('INSERT INTO orders (table_id, total, tax_amount) VALUES (?, 0, 0)').run(tableId);
+        const result = db.prepare('INSERT INTO orders (table_id, total) VALUES (?, 0)').run(tableId);
         order = db.prepare('SELECT * FROM orders WHERE id = ?').get(result.lastInsertRowid) as Order;
         await updateTableStatus(tableId, 'Occupied');
     }
@@ -176,20 +175,18 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     // Clear existing items and add new ones
     db.prepare('DELETE FROM order_items WHERE order_id = ?').run(order.id);
     
-    const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price, tax) VALUES (?, ?, ?, ?, ?)');
+    const insertItem = db.prepare('INSERT INTO order_items (order_id, menu_item_id, quantity, price) VALUES (?, ?, ?, ?)');
     const transaction = db.transaction((orderItems) => {
         for (const item of orderItems) {
-            insertItem.run(order!.id, item.id, item.quantity, item.price, item.tax);
+            insertItem.run(order!.id, item.id, item.quantity, item.price);
         }
     });
     transaction(items);
     
     // Recalculate total
-    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    const taxTotal = items.reduce((acc, item) => acc + (item.price * item.tax * item.quantity), 0);
-    const grandTotal = subtotal + taxTotal;
+    const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
-    db.prepare('UPDATE orders SET total = ?, tax_amount = ? WHERE id = ?').run(grandTotal, taxTotal, order.id);
+    db.prepare('UPDATE orders SET total = ? WHERE id = ?').run(grandTotal, order.id);
 
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');

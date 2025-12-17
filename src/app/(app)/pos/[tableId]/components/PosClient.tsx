@@ -14,7 +14,6 @@ type CurrentOrderItem = {
   name: string;
   price: number;
   quantity: number;
-  tax: number;
   foodType: 'veg' | 'non-veg';
 };
 
@@ -34,7 +33,6 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
             name: item.name,
             price: item.price,
             quantity: item.quantity,
-            tax: item.tax,
             foodType: menuItem?.foodType || 'veg',
         }
     })

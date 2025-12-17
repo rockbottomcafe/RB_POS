@@ -7,7 +7,6 @@ export interface MenuItem {
   name: string;
   category: string;
   price: number;
-  tax: number;
   foodType: FoodType;
 }
 
@@ -24,7 +23,6 @@ export interface Order {
   id: number;
   table_id: number;
   total: number;
-  tax_amount: number;
   status: OrderStatus;
   created_at: string;
   duration_seconds: number | null;
@@ -36,6 +34,5 @@ export interface OrderItem {
   menu_item_id: number;
   quantity: number;
   price: number; // Price at the time of order
-  tax: number; // Tax at the time of order
   name: string; // From joined menu_item
 }

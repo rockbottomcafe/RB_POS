@@ -10,9 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Save, Ban } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 
-const EditableCell = ({ value, onSave, type = 'text', isTax = false }: { value: string | number; onSave: (newValue: string | number) => void; type?: string, isTax?: boolean }) => {
+const EditableCell = ({ value, onSave, type = 'text' }: { value: string | number; onSave: (newValue: string | number) => void; type?: string }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [currentValue, setCurrentValue] = useState(isTax ? (Number(value) * 100).toString() : String(value));
+  const [currentValue, setCurrentValue] = useState(String(value));
   const [isPending, startTransition] = useTransition();
 
   const handleSave = () => {
@@ -39,9 +39,6 @@ const EditableCell = ({ value, onSave, type = 'text', isTax = false }: { value: 
   }
 
   const displayValue = () => {
-    if (isTax) {
-        return `${(typeof value === 'number' ? value : 0) * 100}%`;
-    }
     if (type === 'number') {
         return `₹${Number(value).toFixed(2)}`;
     }
@@ -75,7 +72,6 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
             <TableHead>Name</TableHead>
             <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
-            <TableHead>Tax (%)</TableHead>
             <TableHead>Food Type</TableHead>
           </TableRow>
         </TableHeader>
@@ -90,14 +86,6 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
               </TableCell>
               <TableCell>
                 <EditableCell value={item.price} type="number" onSave={(newValue) => handleUpdate(item.id, { price: parseFloat(newValue as string) })} />
-              </TableCell>
-               <TableCell>
-                <EditableCell 
-                    value={item.tax} 
-                    type="number"
-                    isTax={true}
-                    onSave={(newValue) => handleUpdate(item.id, { tax: parseFloat(newValue as string) / 100 })} 
-                />
               </TableCell>
               <TableCell>
                 <Select
