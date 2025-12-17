@@ -5,6 +5,9 @@ import { OrderSidebar } from './OrderSidebar';
 import { MenuItem } from './MenuItem';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { clearOrderAndResetTable } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 type CurrentOrderItem = {
   id: number;
@@ -31,13 +34,16 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
             name: item.name,
             price: item.price,
             quantity: item.quantity,
-            tax: item.tax, // Use tax from the order item
+            tax: item.tax,
             foodType: menuItem?.foodType || 'veg',
         }
     })
   );
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+  const router = useRouter();
   
   const categories = useMemo(() => ['All', ...new Set(menuItems.map(item => item.category))], [menuItems]);
 
@@ -70,6 +76,22 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
       );
     }
   };
+
+  const handleClearOrder = () => {
+    if (!initialOrder) {
+        setCurrentOrder([]);
+        return;
+    }
+    startTransition(async () => {
+        try {
+            await clearOrderAndResetTable(table.id, initialOrder.id);
+            toast({ title: 'Success', description: 'Order cleared and table is now vacant.' });
+            router.push('/floor-plan');
+        } catch (error) {
+            toast({ title: 'Error', description: 'Failed to clear order.', variant: 'destructive' });
+        }
+    });
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -105,7 +127,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
         <OrderSidebar
           orderItems={currentOrder}
           onUpdateQuantity={updateQuantity}
-          onClearOrder={() => setCurrentOrder([])}
+          onClearOrder={handleClearOrder}
           tableId={table.id}
           orderId={initialOrder?.id}
         />

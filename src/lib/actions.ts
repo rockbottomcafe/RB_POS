@@ -196,6 +196,15 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
     return db.prepare('SELECT * FROM orders WHERE id = ?').get(order.id) as Order;
 }
 
+export async function clearOrderAndResetTable(tableId: number, orderId: number) {
+    db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+    db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+    await updateTableStatus(tableId, 'Vacant');
+    revalidatePath(`/pos/${tableId}`);
+    revalidatePath('/floor-plan');
+}
+
+
 export async function finalizeBill(orderId: number, tableId: number) {
     const table = db.prepare('SELECT occupied_at FROM floor_tables WHERE id = ?').get(tableId) as { occupied_at: string | null };
     let durationSeconds = null;
