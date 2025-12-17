@@ -64,9 +64,6 @@ export function Header() {
                 <DropdownMenuItem asChild>
                   <Link href="/management/tables"><Table className="mr-2"/> Table Management</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="#"><List className="mr-2"/> Menu Categories</Link>
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
@@ -77,19 +74,6 @@ export function Header() {
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuLabel>Settings</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="#">Printer</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="#">Logo</Link>
-                </DropdownMenuItem>
-                 <DropdownMenuItem asChild>
-                  <Link href="#">Invoice Format</Link>
-                </DropdownMenuItem>
-                 <DropdownMenuItem asChild>
-                  <Link href="#">Currency</Link>
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
         </nav>
