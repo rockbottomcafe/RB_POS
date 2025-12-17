@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/card';
 
 const EditableCell = ({ value, onSave, type = 'text', isTax = false }: { value: string | number; onSave: (newValue: string | number) => void; type?: string, isTax?: boolean }) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [currentValue, setCurrentValue] = useState(isTax ? (Number(value) * 100).toString() : value);
+  const [currentValue, setCurrentValue] = useState(isTax ? (Number(value) * 100).toString() : String(value));
   const [isPending, startTransition] = useTransition();
 
   const handleSave = () => {
@@ -42,8 +42,8 @@ const EditableCell = ({ value, onSave, type = 'text', isTax = false }: { value: 
     if (isTax) {
         return `${(typeof value === 'number' ? value : 0) * 100}%`;
     }
-    if (typeof value === 'number') {
-        return `₹${value.toFixed(2)}`;
+    if (type === 'number') {
+        return `₹${Number(value).toFixed(2)}`;
     }
     return value;
   }
