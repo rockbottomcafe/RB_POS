@@ -2,8 +2,53 @@
 'use server';
 
 import { db as dbClient } from './db-client';
+import { getAuth } from 'firebase-admin/auth';
+import { getApps, initializeApp, cert } from 'firebase-admin/app';
+
+try {
+    // Check if the service account key is available in environment variables
+    const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
+      ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
+      : null;
+
+    if (serviceAccount && getApps().length === 0) {
+      initializeApp({
+        credential: cert(serviceAccount)
+      });
+      console.log('Firebase Admin SDK initialized.');
+    }
+} catch (e) {
+    console.error('Firebase Admin SDK initialization failed:', e);
+}
+
 
 export const db = dbClient;
+
+async function createDefaultUser() {
+    if (getApps().length === 0) {
+        console.log("Firebase not initialized, skipping user creation.");
+        return;
+    }
+
+    const defaultEmail = 'admin@caferockbottom.com';
+    const defaultPassword = 'password';
+
+    try {
+        await getAuth().getUserByEmail(defaultEmail);
+        console.log('Default user already exists.');
+    } catch (error: any) {
+        if (error.code === 'auth/user-not-found') {
+            await getAuth().createUser({
+                email: defaultEmail,
+                password: defaultPassword,
+                displayName: 'Admin User',
+            });
+            console.log('Default user created successfully.');
+        } else {
+            console.error('Error checking for default user:', error);
+        }
+    }
+}
 
 function initializeDb() {
   db.exec(`
@@ -57,6 +102,14 @@ function initializeDb() {
     db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
   }
 
+  const orderItemsInfo = db.prepare("PRAGMA table_info(order_items)").all();
+  const taxColumnExists = orderItemsInfo.some((col: any) => col.name === 'tax');
+
+  if (!taxColumnExists) {
+    console.log("Migrating 'order_items' table: adding 'tax' column.");
+    db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
+  }
+
 
   // Seed initial tables if empty
   const tableCount = db.prepare('SELECT count(*) as count FROM floor_tables').get() as { count: number };
@@ -93,6 +146,7 @@ function initializeDb() {
 
 try {
     initializeDb();
+    createDefaultUser();
 } catch (error) {
     console.error("Failed to initialize database:", error);
 }

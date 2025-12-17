@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { Bell } from 'lucide-react';
-import { Badge } from './ui/badge';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,6 +10,7 @@ import {
   } from "@/components/ui/dropdown-menu"
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { useAuth } from '@/firebase';
 
 const DefaultLogo = () => (
     <div className="bg-red-600 text-white p-2 rounded-full">
@@ -52,6 +52,7 @@ const Logo = () => {
 };
 
 const HeaderClientContent = () => {
+    const { signOut } = useAuth();
     return (
         <>
             <div className='hidden sm:block'>
@@ -86,6 +87,7 @@ const HeaderClientContent = () => {
 
 export function Header() {
     const [isClient, setIsClient] = useState(false);
+    const { signOut } = useAuth();
 
     useEffect(() => {
         setIsClient(true);
@@ -107,7 +109,7 @@ export function Header() {
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>
         </Button>
-        <Button variant="destructive">
+        <Button variant="destructive" onClick={signOut}>
           Log Out
         </Button>
       </div>
