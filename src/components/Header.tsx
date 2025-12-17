@@ -91,9 +91,11 @@ export function Header() {
           <Bell className="h-5 w-5" />
           <span className="sr-only">Toggle notifications</span>
         </Button>
-        <Button variant="destructive" onClick={signOut} disabled>
-          Log Out
-        </Button>
+        {isClient && (
+            <Button variant="destructive" onClick={signOut} disabled>
+              Log Out
+            </Button>
+        )}
       </div>
     </header>
   );
