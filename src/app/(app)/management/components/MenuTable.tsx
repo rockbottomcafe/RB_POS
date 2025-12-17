@@ -40,7 +40,7 @@ const EditableCell = ({ value, onSave }: { value: string | number; onSave: (newV
 
   return (
     <div onClick={() => setIsEditing(true)} className="cursor-pointer min-h-[32px] flex items-center">
-      {typeof value === 'number' ? `$${value.toFixed(2)}` : value}
+      {typeof value === 'number' ? `₹${value.toFixed(2)}` : value}
     </div>
   );
 };

@@ -29,7 +29,7 @@ export function MenuItem({ item, onAddToOrder }: MenuItemProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-lg font-semibold">${item.price.toFixed(2)}</p>
+        <p className="text-lg font-semibold">₹{item.price.toFixed(2)}</p>
         <p className="text-sm text-muted-foreground">{item.category}</p>
       </CardContent>
       <CardFooter>

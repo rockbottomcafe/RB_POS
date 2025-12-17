@@ -43,7 +43,7 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
                         <tr key={item.id}>
                             <td className="text-left">{item.name}</td>
                             <td className="text-center">{item.quantity}</td>
-                            <td className="text-right">${(item.price * item.quantity).toFixed(2)}</td>
+                            <td className="text-right">₹{(item.price * item.quantity).toFixed(2)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -54,16 +54,16 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
             <div className="my-2 text-sm">
                 <div className="flex justify-between">
                     <span>Subtotal:</span>
-                    <span>${subtotal.toFixed(2)}</span>
+                    <span>₹{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                     <span>Tax:</span>
-                    <span>${order.tax_amount.toFixed(2)}</span>
+                    <span>₹{order.tax_amount.toFixed(2)}</span>
                 </div>
                  <hr className="border-dashed border-black my-1"/>
                 <div className="flex justify-between font-bold text-base">
                     <span>TOTAL:</span>
-                    <span>${order.total.toFixed(2)}</span>
+                    <span>₹{order.total.toFixed(2)}</span>
                 </div>
                  <hr className="border-dashed border-black my-1"/>
                 <div className="flex justify-between">
