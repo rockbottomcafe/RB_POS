@@ -1,6 +1,6 @@
 'use client';
 import type { Order, OrderItem, Table } from "@/lib/types";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
 const formatDuration = (seconds: number | null) => {
@@ -12,18 +12,24 @@ const formatDuration = (seconds: number | null) => {
 };
 
 export function PrintReceipt({ order, items, table }: { order: Order; items: OrderItem[]; table: Table }) {
-    
+    const [logoLoaded, setLogoLoaded] = useState(false);
+
     useEffect(() => {
-        // Automatically trigger print dialog
-        window.print();
-    }, []);
+      if (logoLoaded) {
+        // Delay print slightly to ensure images are rendered
+        const timer = setTimeout(() => {
+            window.print();
+        }, 100); 
+        return () => clearTimeout(timer);
+      }
+    }, [logoLoaded]);
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
     return (
         <div style={{ width: '80mm', fontFamily: 'monospace', color: 'black', padding: '10px' }}>
             <div className="text-center space-y-2 mb-4">
-                <Logo />
+                <Logo onLogoLoad={() => setLogoLoaded(true)} />
                 <p>Order #{order.id} | Table: {table.name}</p>
                 <p>{new Date(order.created_at).toLocaleString()}</p>
             </div>

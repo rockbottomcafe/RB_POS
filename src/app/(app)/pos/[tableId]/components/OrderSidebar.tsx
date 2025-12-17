@@ -51,8 +51,31 @@ export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, table
     }
     startTransition(async () => {
         await markAsBilled(orderId, tableId);
-        window.open(`/print/${orderId}`, '_blank');
-        toast({ title: 'Success', description: 'Table marked as Billed.' });
+        
+        // Create an iframe to print
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'absolute';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        iframe.src = `/print/${orderId}`;
+        document.body.appendChild(iframe);
+
+        iframe.onload = () => {
+          try {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+          } catch(e) {
+            console.error('Print failed', e);
+            toast({title: 'Print Failed', description: 'Could not open print dialog.', variant: 'destructive'})
+          }
+          // The iframe can be removed after a short delay
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+          }, 2000);
+        };
+
+        toast({ title: 'Success', description: 'Table marked as Billed. Printing...' });
         router.refresh();
     });
   };

@@ -2,21 +2,43 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-export const Logo = () => {
+export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
     const [logo, setLogo] = useState<string | null>(null);
+    const [hasLoaded, setHasLoaded] = useState(false);
 
     useEffect(() => {
         const savedLogo = localStorage.getItem('cafe-logo');
         if (savedLogo) {
             setLogo(savedLogo);
+        } else {
+            // If there's no logo, we can consider it "loaded" immediately
+            if (onLogoLoad && !hasLoaded) {
+                onLogoLoad();
+                setHasLoaded(true);
+            }
         }
-    }, []);
+    }, [onLogoLoad, hasLoaded]);
+
+    const handleImageLoad = () => {
+      if (onLogoLoad && !hasLoaded) {
+          onLogoLoad();
+          setHasLoaded(true);
+      }
+    };
+
 
     return (
         <div className="flex flex-col items-center justify-center text-center">
             {logo ? (
                  <div className="w-16 h-16 relative">
-                    <Image src={logo} alt="Cafe Logo" layout="fill" objectFit="contain" />
+                    <Image 
+                        src={logo} 
+                        alt="Cafe Logo" 
+                        layout="fill" 
+                        objectFit="contain" 
+                        onLoad={handleImageLoad}
+                        onError={handleImageLoad} // Also trigger on error to not block printing
+                    />
                  </div>
             ) : (
                 <div className="p-2 rounded-full bg-red-600 text-white">
