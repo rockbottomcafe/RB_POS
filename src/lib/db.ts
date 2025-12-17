@@ -78,13 +78,6 @@ function initializeDb() {
     ]);
   }
 
-  // Add columns if they don't exist - for backwards compatibility
-  try {
-    db.prepare('SELECT duration_seconds FROM orders LIMIT 1').get();
-  } catch (error) {
-    db.exec('ALTER TABLE orders ADD COLUMN duration_seconds INTEGER');
-  }
-
   console.log('Database initialized successfully.');
 }
 
