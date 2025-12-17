@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { db } from './db';
+import { db } from './db-client';
 import type { MenuItem, Table, Order, OrderItem, FoodType, TableStatus, OrderStatus } from './types';
 import * as xlsx from 'xlsx';
 
