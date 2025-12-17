@@ -63,40 +63,30 @@ const HeaderClientContent = () => {
                 <Button asChild variant="ghost" className="hover:text-primary"><Link href="/management">Management</Link></Button>
                 <Button asChild variant="ghost" className='text-foreground hover:text-primary'><Link href="/settings">Settings</Link></Button>
             </nav>
+            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+                <div className="w-4 h-4 text-primary" />
+                <div>
+                    <div>Call For Support</div>
+                    <div className='font-bold text-foreground'>+91 8490900456</div>
+                </div>
+            </div>
+            <div className="flex items-center gap-4 md:gap-2 lg:gap-4">
+                <Button variant="outline" size="icon">
+                <Bell className="h-5 w-5" />
+                <span className="sr-only">Toggle notifications</span>
+                </Button>
+                <Button variant="destructive" onClick={signOut} disabled>
+                    Log Out
+                </Button>
+            </div>
         </>
     )
 }
 
 export function Header() {
-    const [isClient, setIsClient] = useState(false);
-    const { signOut } = useAuth();
-
-    useEffect(() => {
-        setIsClient(true);
-    }, []);
-
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
-      {isClient ? <HeaderClientContent /> : <div className="flex-1" /> }
-      
-      <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-        <div className="w-4 h-4 text-primary" />
-        <div>
-            <div>Call For Support</div>
-            <div className='font-bold text-foreground'>+91 8490900456</div>
-        </div>
-      </div>
-      <div className="flex items-center gap-4 md:gap-2 lg:gap-4">
-        <Button variant="outline" size="icon">
-          <Bell className="h-5 w-5" />
-          <span className="sr-only">Toggle notifications</span>
-        </Button>
-        {isClient && (
-            <Button variant="destructive" onClick={signOut} disabled>
-              Log Out
-            </Button>
-        )}
-      </div>
+        <HeaderClientContent />
     </header>
   );
 }
