@@ -20,8 +20,7 @@ function initializeDb() {
       name TEXT NOT NULL,
       status TEXT CHECK(status IN ('Vacant', 'Occupied', 'Billed')) NOT NULL DEFAULT 'Vacant',
       x_pos INTEGER NOT NULL,
-      y_pos INTEGER NOT NULL,
-      occupied_at DATETIME
+      y_pos INTEGER NOT NULL
     );
     
     CREATE TABLE IF NOT EXISTS orders (
@@ -44,6 +43,15 @@ function initializeDb() {
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
     );
   `);
+
+  // Add occupied_at column if it doesn't exist
+  const columns = db.prepare("PRAGMA table_info(floor_tables)").all();
+  const hasOccupiedAt = columns.some((col: any) => col.name === 'occupied_at');
+
+  if (!hasOccupiedAt) {
+      db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
+  }
+
 
   // Seed initial tables if empty
   const tableCount = db.prepare('SELECT count(*) as count FROM floor_tables').get() as { count: number };
@@ -74,14 +82,6 @@ function initializeDb() {
         { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
     ]);
   }
-
-  // Add occupied_at column if it doesn't exist
-  try {
-    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
-  } catch (e) {
-    db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
-  }
-
 
   console.log('Database initialized successfully.');
 }
