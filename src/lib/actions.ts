@@ -197,6 +197,13 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
 }
 
 export async function clearOrderAndResetTable(tableId: number, orderId: number) {
+    const order = db.prepare('SELECT id FROM orders WHERE id = ?').get(orderId);
+    if (!order) {
+      // If order doesn't exist, we can't delete it, but we can still try to make the table vacant
+      await updateTableStatus(tableId, 'Vacant');
+      return;
+    }
+
     db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
     db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
     await updateTableStatus(tableId, 'Vacant');

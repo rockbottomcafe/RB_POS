@@ -78,10 +78,12 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   };
 
   const handleClearOrder = () => {
-    if (!initialOrder) {
+    if (!initialOrder?.id) {
         setCurrentOrder([]);
+        toast({ title: 'Success', description: 'Order cleared.' });
         return;
     }
+
     startTransition(async () => {
         try {
             await clearOrderAndResetTable(table.id, initialOrder.id);
