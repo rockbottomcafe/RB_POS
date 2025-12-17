@@ -60,26 +60,8 @@ const HeaderClientContent = () => {
             </div>
             <div className="flex-1" />
             <nav className='flex items-center gap-4'>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="hover:text-primary">Management</Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuItem asChild><Link href="/management/items">Menu Items</Link></DropdownMenuItem>
-                        <DropdownMenuItem disabled>Menu Categories</DropdownMenuItem>
-                        <DropdownMenuItem asChild><Link href="/management/tables">Table Management</Link></DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                 <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                         <Button variant="ghost" className='text-foreground hover:text-primary'>Settings</Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                        <DropdownMenuItem asChild><Link href="/settings">General</Link></DropdownMenuItem>
-                        <DropdownMenuItem asChild><Link href="/settings">Printer</Link></DropdownMenuItem>
-                        <DropdownMenuItem asChild><Link href="/settings">Appearance</Link></DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <Button asChild variant="ghost" className="hover:text-primary"><Link href="/management">Management</Link></Button>
+                <Button asChild variant="ghost" className='text-foreground hover:text-primary'><Link href="/settings">Settings</Link></Button>
             </nav>
         </>
     )
