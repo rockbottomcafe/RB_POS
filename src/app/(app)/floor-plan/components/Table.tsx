@@ -10,9 +10,9 @@ interface TableProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const statusColors = {
-  Vacant: 'bg-green-500 hover:bg-green-600',
-  Occupied: 'bg-red-500 hover:bg-red-600',
-  Billed: 'bg-yellow-400 hover:bg-yellow-500',
+  Vacant: 'bg-green-500 hover:bg-green-600 border-green-700',
+  Occupied: 'bg-red-500 hover:bg-red-600 border-red-700',
+  Billed: 'bg-yellow-400 hover:bg-yellow-500 border-yellow-600',
 };
 
 const formatDuration = (seconds: number) => {
@@ -51,15 +51,15 @@ export function Table({ table, className, ...props }: TableProps) {
   const content = (
     <div
       className={cn(
-        'w-full h-full p-2 rounded-lg flex flex-col items-center justify-center transition-colors shadow-lg cursor-pointer',
+        'w-full h-full p-2 rounded-xl flex flex-col items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl cursor-pointer border-2',
         statusColors[table.status],
-        props.draggable && 'cursor-grab active:cursor-grabbing',
+        props.draggable && 'cursor-grab active:cursor-grabbing scale-105 shadow-2xl',
         className
       )}
       {...props}
     >
-      <span className="text-3xl font-bold text-white">{table.name}</span>
-      <span className="text-sm text-white/80">{table.status}</span>
+      <span className="text-4xl font-bold text-white tracking-wider" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.2)' }}>{table.name}</span>
+      <span className="text-sm text-white/80 font-medium">{table.status}</span>
       {(table.status === 'Occupied' || table.status === 'Billed') && table.occupied_at && (
         <TableTimer occupiedAt={table.occupied_at} />
       )}
@@ -71,7 +71,7 @@ export function Table({ table, className, ...props }: TableProps) {
   }
 
   return (
-    <Link href={`/pos/${table.id}`} className="w-full h-full">
+    <Link href={`/pos/${table.id}`} className="w-full h-full transform hover:scale-105 transition-transform duration-200">
       {content}
     </Link>
   );

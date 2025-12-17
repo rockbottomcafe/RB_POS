@@ -32,9 +32,9 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
     e.preventDefault();
   };
 
-  const gridCells = Array.from({ length: 4 * 12 }, (_, i) => {
-    const y = Math.floor(i / 12) + 1;
-    const x = (i % 12) + 1;
+  const gridCells = Array.from({ length: 4 * 8 }, (_, i) => {
+    const y = Math.floor(i / 8) + 1;
+    const x = (i % 8) + 1;
     return { x, y };
   });
 
@@ -49,7 +49,7 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
         <Label htmlFor="rearrange-mode" className="text-lg">Rearrange Mode</Label>
       </div>
        <div 
-        className="grid grid-cols-12 gap-4 p-4 rounded-lg border-dashed border-2 border-border bg-card min-h-[60vh]"
+        className="grid grid-cols-8 gap-6 p-6 rounded-lg border-dashed border-2 border-border bg-card min-h-[60vh]"
         >
         {gridCells.map(({ x, y }) => {
             const table = tables.find(t => t.x_pos === x && t.y_pos === y);
@@ -58,7 +58,7 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
                 key={`${x}-${y}`}
                 onDrop={(e) => rearrangeMode && handleDrop(e, x, y)}
                 onDragOver={rearrangeMode ? handleDragOver : undefined}
-                className="aspect-square border border-dashed border-border/30 rounded-md flex items-center justify-center relative"
+                className="aspect-square border border-dashed border-border/30 rounded-lg flex items-center justify-center relative"
               >
                 {table && (
                   <Table 

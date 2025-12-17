@@ -60,7 +60,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
 
 // Table Actions
 export async function getTables(): Promise<Table[]> {
-  return db.prepare('SELECT * FROM floor_tables ORDER BY name').all() as Table[];
+  return db.prepare('SELECT * FROM floor_tables ORDER BY y_pos, x_pos').all() as Table[];
 }
 
 export async function updateTablePosition(id: number, x_pos: number, y_pos: number) {
@@ -85,7 +85,7 @@ export async function updateTableStatus(id: number, status: TableStatus) {
 
 export async function addTable(name: string) {
     // Find the first available grid spot
-    const allCells = Array.from({ length: 4 * 12 }, (_, i) => ({ y: Math.floor(i / 12) + 1, x: (i % 12) + 1 }));
+    const allCells = Array.from({ length: 4 * 8 }, (_, i) => ({ y: Math.floor(i / 8) + 1, x: (i % 8) + 1 }));
     const occupiedCells = db.prepare('SELECT x_pos, y_pos FROM floor_tables').all() as {x_pos: number, y_pos: number}[];
     const firstAvailable = allCells.find(cell => !occupiedCells.some(occupied => occupied.x_pos === cell.x && occupied.y_pos === cell.y));
 

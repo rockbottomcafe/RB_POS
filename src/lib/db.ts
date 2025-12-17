@@ -129,6 +129,7 @@ function initializeDb() {
       { name: 'T1', x: 1, y: 1 }, { name: 'T2', x: 2, y: 1 }, { name: 'T3', x: 3, y: 1 },
       { name: 'T4', x: 1, y: 2 }, { name: 'T5', x: 2, y: 2 }, { name: 'T6', x: 3, y: 2 },
       { name: 'T7', x: 1, y: 3 }, { name: 'T8', x: 2, y: 3 }, { name: 'T9', x: 3, y: 3 },
+      { name: 'C1', x: 6, y: 1 }, { name: 'C2', x: 6, y: 2 }
     ]);
   }
 
