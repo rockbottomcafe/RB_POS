@@ -211,16 +211,21 @@ export function OrderSidebar({
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-8 w-8"
                       onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
                     >
                       -
                     </Button>
-                    <span>{item.quantity}</span>
+                    <Input
+                      type="number"
+                      value={item.quantity}
+                      onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
+                      className="w-12 h-8 text-center"
+                    />
                     <Button
                       variant="outline"
                       size="icon"
-                      className="h-6 w-6"
+                      className="h-8 w-8"
                       onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
                     >
                       +
