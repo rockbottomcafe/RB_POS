@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import type { Table } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,7 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { Pencil, PlusCircle, Trash2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function TableManagementClient({ initialTables }: { initialTables: Table[] }) {
   const [tables, setTables] = useState(initialTables);
@@ -44,6 +45,11 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
   const [newTableName, setNewTableName] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleAddTable = async () => {
     if (!newTableName.trim()) {
@@ -118,7 +124,7 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
             </TableRow>
           </TableHeader>
           <TableBody>
-            {initialTables.map((table) => (
+            {isClient ? initialTables.map((table) => (
               <TableRow key={table.id}>
                 <TableCell>{table.name}</TableCell>
                 <TableCell>{table.status}</TableCell>
@@ -146,7 +152,20 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
                     </AlertDialog>
                 </TableCell>
               </TableRow>
-            ))}
+            )) : (
+                initialTables.map((table) => (
+                    <TableRow key={table.id}>
+                        <TableCell>{table.name}</TableCell>
+                        <TableCell>{table.status}</TableCell>
+                        <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                                <Skeleton className="h-10 w-10" />
+                                <Skeleton className="h-10 w-10" />
+                            </div>
+                        </TableCell>
+                    </TableRow>
+                ))
+            )}
           </TableBody>
         </ShadcnTable>
       </Card>
