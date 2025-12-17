@@ -71,7 +71,8 @@ export async function updateTablePosition(id: number, x_pos: number, y_pos: numb
 export async function updateTableStatus(id: number, status: TableStatus) {
     let occupiedAtClause = "";
     if (status === 'Occupied') {
-        occupiedAtClause = ", occupied_at = CURRENT_TIMESTAMP";
+        // Only set occupied_at if it's currently NULL
+        occupiedAtClause = ", occupied_at = COALESCE(occupied_at, CURRENT_TIMESTAMP)";
     } else if (status === 'Vacant') {
         occupiedAtClause = ", occupied_at = NULL";
     }
@@ -195,7 +196,16 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
 }
 
 export async function finalizeBill(orderId: number, tableId: number) {
-    db.prepare("UPDATE orders SET status = 'paid' WHERE id = ?").run(orderId);
+    const table = db.prepare('SELECT occupied_at FROM floor_tables WHERE id = ?').get(tableId) as { occupied_at: string | null };
+    let durationSeconds = null;
+
+    if (table?.occupied_at) {
+        const occupiedTime = new Date(table.occupied_at).getTime();
+        const now = new Date().getTime();
+        durationSeconds = Math.floor((now - occupiedTime) / 1000);
+    }
+
+    db.prepare("UPDATE orders SET status = 'paid', duration_seconds = ? WHERE id = ?").run(durationSeconds, orderId);
     await updateTableStatus(tableId, 'Vacant');
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');

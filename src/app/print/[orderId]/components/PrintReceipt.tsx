@@ -3,6 +3,14 @@ import type { Order, OrderItem, Table } from "@/lib/types";
 import { useEffect } from "react";
 import { Logo } from "./Logo";
 
+const formatDuration = (seconds: number | null) => {
+    if (seconds === null || seconds === undefined) return 'N/A';
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = Math.floor(seconds % 60);
+    return [h, m, s].map(v => v.toString().padStart(2, '0')).join(':');
+};
+
 export function PrintReceipt({ order, items, table }: { order: Order; items: OrderItem[]; table: Table }) {
     
     useEffect(() => {
@@ -56,6 +64,11 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
                 <div className="flex justify-between font-bold text-base">
                     <span>TOTAL:</span>
                     <span>${order.total.toFixed(2)}</span>
+                </div>
+                 <hr className="border-dashed border-black my-1"/>
+                <div className="flex justify-between">
+                    <span>Duration:</span>
+                    <span>{formatDuration(order.duration_seconds)}</span>
                 </div>
             </div>
 

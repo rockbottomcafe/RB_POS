@@ -27,6 +27,7 @@ export interface Order {
   tax_amount: number;
   status: OrderStatus;
   created_at: string;
+  duration_seconds: number | null;
 }
 
 export interface OrderItem {

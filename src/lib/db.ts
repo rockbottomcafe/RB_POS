@@ -31,6 +31,7 @@ function initializeDb() {
       tax_amount REAL NOT NULL,
       status TEXT CHECK(status IN ('open', 'paid', 'cancelled')) NOT NULL DEFAULT 'open',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      duration_seconds INTEGER,
       FOREIGN KEY (table_id) REFERENCES floor_tables(id)
     );
 
@@ -73,6 +74,13 @@ function initializeDb() {
         { name: 'Veggie Wrap', category: 'Sandwiches', price: 6.50, foodType: 'veg', tax: 0.05 },
         { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
     ]);
+  }
+
+  // Add duration_seconds column to orders table if it doesn't exist
+  try {
+    db.prepare('SELECT duration_seconds FROM orders LIMIT 1').get();
+  } catch (error) {
+    db.exec('ALTER TABLE orders ADD COLUMN duration_seconds INTEGER');
   }
 
   console.log('Database initialized successfully.');
