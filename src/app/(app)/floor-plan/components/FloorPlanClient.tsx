@@ -32,7 +32,7 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
     e.preventDefault();
   };
 
-  const gridCells = Array.from({ length: 4 * 8 }, (_, i) => {
+  const gridCells = Array.from({ length: 5 * 8 }, (_, i) => {
     const y = Math.floor(i / 8) + 1;
     const x = (i % 8) + 1;
     return { x, y };
@@ -49,7 +49,7 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
         <Label htmlFor="rearrange-mode" className="text-lg">Rearrange Mode</Label>
       </div>
        <div 
-        className="grid grid-cols-8 gap-6 p-6 rounded-lg border-dashed border-2 border-border bg-card min-h-[60vh]"
+        className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-4 md:gap-6 p-4 md:p-6 rounded-lg border-dashed border-2 border-border bg-card min-h-[60vh]"
         >
         {gridCells.map(({ x, y }) => {
             const table = tables.find(t => t.x_pos === x && t.y_pos === y);
