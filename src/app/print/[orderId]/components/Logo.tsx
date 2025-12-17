@@ -1,9 +1,13 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+type LogoPlacement = 'left' | 'center' | 'right';
 
 export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
     const [logo, setLogo] = useState<string | null>(null);
+    const [placement, setPlacement] = useState<LogoPlacement>('center');
     const [hasLoaded, setHasLoaded] = useState(false);
 
     useEffect(() => {
@@ -17,6 +21,10 @@ export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
                 setHasLoaded(true);
             }
         }
+        const savedPlacement = localStorage.getItem('cafe-logo-placement') as LogoPlacement;
+        if (savedPlacement) {
+            setPlacement(savedPlacement);
+        }
     }, [onLogoLoad, hasLoaded]);
 
     const handleImageLoad = () => {
@@ -26,9 +34,14 @@ export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
       }
     };
 
+    const alignmentClasses = {
+        'left': 'items-start text-left',
+        'center': 'items-center text-center',
+        'right': 'items-end text-right'
+    };
 
     return (
-        <div className="flex flex-col items-center justify-center text-center">
+        <div className={cn("flex flex-col", alignmentClasses[placement])}>
             {logo ? (
                  <div className="w-16 h-16 relative">
                     <Image 

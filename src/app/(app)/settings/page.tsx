@@ -7,16 +7,24 @@ import { Button } from '@/components/ui/button';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+
+type LogoPlacement = 'left' | 'center' | 'right';
 
 export default function SettingsPage() {
   const [logo, setLogo] = useState<string | null>(null);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPlacement, setLogoPlacement] = useState<LogoPlacement>('center');
   const { toast } = useToast();
 
   useEffect(() => {
     const savedLogo = localStorage.getItem('cafe-logo');
     if (savedLogo) {
       setLogo(savedLogo);
+    }
+    const savedPlacement = localStorage.getItem('cafe-logo-placement') as LogoPlacement;
+    if (savedPlacement) {
+        setLogoPlacement(savedPlacement);
     }
   }, []);
 
@@ -35,9 +43,10 @@ export default function SettingsPage() {
   const handleSaveAppearance = () => {
     if (logo) {
       localStorage.setItem('cafe-logo', logo);
-      toast({ title: 'Success', description: 'Appearance settings saved.' });
-      window.dispatchEvent(new Event('storage')); // Notify other components of storage change
     }
+    localStorage.setItem('cafe-logo-placement', logoPlacement);
+    toast({ title: 'Success', description: 'Appearance settings saved.' });
+    window.dispatchEvent(new Event('storage')); // Notify other components of storage change
   };
   
   return (
@@ -116,6 +125,30 @@ export default function SettingsPage() {
                     </div>
                   </div>
                 )}
+                 <div className="space-y-2">
+                  <Label>Invoice Logo Placement</Label>
+                  <RadioGroup
+                    value={logoPlacement}
+                    onValueChange={(value: LogoPlacement) => setLogoPlacement(value)}
+                    className="flex space-x-4"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="left" id="placement-left" />
+                      <Label htmlFor="placement-left">Left</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="center" id="placement-center" />
+                      <Label htmlFor="placement-center">Center</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="right" id="placement-right" />
+                      <Label htmlFor="placement-right">Right</Label>
+                    </div>
+                  </RadioGroup>
+                  <p className="text-sm text-muted-foreground">
+                    Select where the logo should appear on the printed invoice.
+                  </p>
+                </div>
                 <Button onClick={handleSaveAppearance}>Save Appearance</Button>
             </CardContent>
           </Card>

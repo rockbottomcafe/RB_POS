@@ -32,10 +32,12 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
 
     return (
         <div style={{ width: '80mm', fontFamily: 'monospace', color: 'black', padding: '10px' }}>
-            <div className="text-center space-y-2 mb-4">
+            <div className="space-y-2 mb-4">
                 <Logo onLogoLoad={() => setLogoLoaded(true)} />
-                <p>Order #{order.id} | Table: {table.name}</p>
-                <p>{new Date(order.created_at).toLocaleString()}</p>
+                <div className="text-center">
+                    <p>Order #{order.id} | Table: {table.name}</p>
+                    <p>{new Date(order.created_at).toLocaleString()}</p>
+                </div>
             </div>
             
             <hr className="border-dashed border-black"/>
