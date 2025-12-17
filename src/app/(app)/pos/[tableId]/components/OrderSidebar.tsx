@@ -29,6 +29,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import type { TableStatus } from '@/lib/types';
+import { Trash2 } from 'lucide-react';
 
 
 const formatDuration = (seconds: number) => {
@@ -75,6 +76,7 @@ type OrderItem = {
 type OrderSidebarProps = {
   orderItems: OrderItem[];
   onUpdateQuantity: (itemId: number, quantity: number) => void;
+  onRemoveItem: (itemId: number) => void;
   onClearOrder: () => void;
   tableId: number;
   tableStatus: TableStatus;
@@ -87,6 +89,7 @@ type OrderSidebarProps = {
 export function OrderSidebar({
   orderItems,
   onUpdateQuantity,
+  onRemoveItem,
   onClearOrder,
   tableId,
   tableStatus,
@@ -229,6 +232,14 @@ export function OrderSidebar({
                       onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
                     >
                       +
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => onRemoveItem(item.id)}
+                    >
+                        <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

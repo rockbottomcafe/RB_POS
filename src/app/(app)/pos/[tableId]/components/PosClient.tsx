@@ -69,14 +69,18 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   };
 
   const updateQuantity = (itemId: number, quantity: number) => {
-    if (quantity <= 0) {
-      setCurrentOrder(prevOrder => prevOrder.filter(item => item.id !== itemId));
-    } else {
-      setCurrentOrder(prevOrder =>
-        prevOrder.map(item => (item.id === itemId ? { ...item, quantity } : item))
-      );
-    }
+    // We don't want the quantity to go below 0
+    const newQuantity = Math.max(0, quantity);
+    
+    setCurrentOrder(prevOrder =>
+      prevOrder.map(item => (item.id === itemId ? { ...item, quantity: newQuantity } : item))
+    );
   };
+  
+  const removeItemFromOrder = (itemId: number) => {
+      setCurrentOrder(prevOrder => prevOrder.filter(item => item.id !== itemId));
+  };
+
 
   const handleClearOrder = () => {
     if (!initialOrder?.id) {
@@ -102,7 +106,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
       <div className="lg:col-span-2">
         <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
-            <Button asChild>
+            <Button asChild variant="default">
                 <Link href="/floor-plan">
                     <ArrowLeft className="mr-2 h-4 w-4" />
                     Back to Biller
@@ -140,6 +144,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
           orderItems={currentOrder}
           onUpdateQuantity={updateQuantity}
           onClearOrder={handleClearOrder}
+          onRemoveItem={removeItemFromOrder}
           tableId={table.id}
           tableStatus={table.status}
           tableOccupiedAt={table.occupied_at}
