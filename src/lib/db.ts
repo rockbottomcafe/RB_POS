@@ -42,11 +42,37 @@ function initializeDb() {
       menu_item_id INTEGER,
       quantity INTEGER NOT NULL,
       price REAL NOT NULL,
-      tax REAL NOT NULL DEFAULT 0,
+      -- The 'tax' column might be missing in older DBs, we'll add it below
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
     );
   `);
+
+  // --- MIGRATION LOGIC ---
+  // Add 'tax' column to 'order_items' if it doesn't exist
+  try {
+    db.prepare('SELECT tax FROM order_items LIMIT 1').get();
+  } catch (error) {
+    console.log("Migrating 'order_items' table: adding 'tax' column.");
+    db.exec('ALTER TABLE order_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
+  }
+  
+  // Add 'occupied_at' to 'floor_tables' if it doesn't exist
+  try {
+    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
+  } catch (error) {
+    console.log("Migrating 'floor_tables' table: adding 'occupied_at' column.");
+    db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
+  }
+  
+  // Add 'tax' to 'menu_items' if it doesn't exist
+  try {
+    db.prepare('SELECT tax FROM menu_items LIMIT 1').get();
+  } catch (error) {
+    console.log("Migrating 'menu_items' table: adding 'tax' column.");
+    db.exec('ALTER TABLE menu_items ADD COLUMN tax REAL NOT NULL DEFAULT 0');
+  }
+
 
   // Seed initial tables if empty
   const tableCount = db.prepare('SELECT count(*) as count FROM floor_tables').get() as { count: number };
