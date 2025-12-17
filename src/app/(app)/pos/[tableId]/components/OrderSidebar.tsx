@@ -128,15 +128,17 @@ export function OrderSidebar({ orderItems, onUpdateQuantity, onClearOrder, table
         <Button className="w-full" onClick={handlePlaceOrder} disabled={isPending || orderItems.length === 0} variant="secondary">
           {isPending ? 'Placing Order...' : 'Place / Update Order'}
         </Button>
-        <Button className="w-full" onClick={handlePrintBill} disabled={isPending || !orderId}>
-          Print Bill
-        </Button>
-         <Button className="w-full" onClick={handleFinalizeBill} disabled={isPending || !orderId} variant="default">
-          Finalize & Pay
-        </Button>
-        <Button className="w-full" variant="destructive" onClick={onClearOrder} disabled={isPending}>
-          Clear Order
-        </Button>
+        <div className="grid grid-cols-2 gap-2 w-full">
+            <Button className="w-full" onClick={handlePrintBill} disabled={isPending || !orderId}>
+            Print Bill
+            </Button>
+            <Button className="w-full" onClick={handleFinalizeBill} disabled={isPending || !orderId} variant="default">
+            Finalize & Pay
+            </Button>
+            <Button className="w-full col-span-2" variant="destructive" onClick={onClearOrder} disabled={isPending}>
+            Clear Order
+            </Button>
+        </div>
       </CardFooter>
     </Card>
   );
