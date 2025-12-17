@@ -15,6 +15,18 @@ export async function getMenuItems(query?: string): Promise<MenuItem[]> {
   return stmt.all(...params) as MenuItem[];
 }
 
+export async function addMenuItem(item: Omit<MenuItem, 'id'>) {
+    db.prepare('INSERT INTO menu_items (name, category, price, foodType) VALUES (@name, @category, @price, @foodType)')
+      .run({
+          name: item.name,
+          category: item.category,
+          price: item.price,
+          foodType: item.foodType
+      });
+    revalidatePath('/management/items');
+}
+
+
 export async function updateMenuItem(id: number, updates: Partial<MenuItem>) {
   const fields = Object.keys(updates).filter(k => k !== 'id');
   const setClause = fields.map(field => `${field} = ?`).join(', ');
@@ -25,6 +37,11 @@ export async function updateMenuItem(id: number, updates: Partial<MenuItem>) {
   const stmt = db.prepare(`UPDATE menu_items SET ${setClause} WHERE id = ?`);
   stmt.run(...values, id);
   revalidatePath('/management/items');
+}
+
+export async function deleteMenuItem(id: number) {
+    db.prepare('DELETE FROM menu_items WHERE id = ?').run(id);
+    revalidatePath('/management/items');
 }
 
 export async function bulkUploadMenu(buffer: ArrayBuffer) {
@@ -85,7 +102,7 @@ export async function updateTableStatus(id: number, status: TableStatus) {
 
 export async function addTable(name: string) {
     // Find the first available grid spot
-    const allCells = Array.from({ length: 4 * 8 }, (_, i) => ({ y: Math.floor(i / 8) + 1, x: (i % 8) + 1 }));
+    const allCells = Array.from({ length: 5 * 8 }, (_, i) => ({ y: Math.floor(i / 8) + 1, x: (i % 8) + 1 }));
     const occupiedCells = db.prepare('SELECT x_pos, y_pos FROM floor_tables').all() as {x_pos: number, y_pos: number}[];
     const firstAvailable = allCells.find(cell => !occupiedCells.some(occupied => occupied.x_pos === cell.x && occupied.y_pos === cell.y));
 
@@ -162,10 +179,14 @@ export async function modifyOrder(tableId: number, items: { id: number, quantity
         return;
     }
 
+    const table = db.prepare('SELECT * FROM floor_tables WHERE id = ?').get(tableId) as Table;
+
     if (!order) {
         const result = db.prepare('INSERT INTO orders (table_id, total, discount) VALUES (?, 0, 0)').run(tableId);
         order = db.prepare('SELECT * FROM orders WHERE id = ?').get(result.lastInsertRowid) as Order;
-        await updateTableStatus(tableId, 'Occupied');
+        if (table && table.status === 'Vacant') {
+            await updateTableStatus(tableId, 'Occupied');
+        }
     }
 
     if (!order) {
@@ -215,7 +236,7 @@ export async function finalizeBill(orderId: number, tableId: number) {
     let durationSeconds = null;
 
     if (table?.occupied_at) {
-        const occupiedTime = new Date(table.occupied_at).getTime();
+        const occupiedTime = new Date(table.occupied_at.endsWith('Z') ? table.occupied_at : table.occupied_at + 'Z').getTime();
         const now = new Date().getTime();
         durationSeconds = Math.floor((now - occupiedTime) / 1000);
     }

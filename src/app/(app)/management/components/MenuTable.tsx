@@ -1,66 +1,43 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import type { MenuItem } from '@/lib/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { updateMenuItem } from '@/lib/actions';
+import { deleteMenuItem } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Save, Ban } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { MenuItemDialog } from './MenuItemDialog';
 
-const EditableCell = ({ value, onSave, type = 'text' }: { value: string | number; onSave: (newValue: string | number) => void; type?: string }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [currentValue, setCurrentValue] = useState(String(value));
-  const [isPending, startTransition] = useTransition();
-
-  const handleSave = () => {
-    startTransition(() => {
-        onSave(currentValue);
-        setIsEditing(false);
-    });
-  };
-  
-  if (isEditing) {
+const VegNonVegIndicator = ({ foodType }: { foodType: 'veg' | 'non-veg' }) => {
+    const color = foodType === 'veg' ? 'border-green-500' : 'border-red-500';
+    const bgColor = foodType === 'veg' ? 'bg-green-500' : 'bg-red-500';
     return (
-      <div className="flex items-center gap-2">
-        <Input
-          value={currentValue}
-          onChange={(e) => setCurrentValue(e.target.value)}
-          className="h-8"
-          type={type}
-          step={type === 'number' ? '0.01' : undefined}
-        />
-        <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleSave} disabled={isPending}><Save className="w-4 h-4" /></Button>
-        <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" onClick={() => setIsEditing(false)}><Ban className="w-4 h-4" /></Button>
-      </div>
+        <div className={`w-4 h-4 border ${color} flex items-center justify-center`}>
+            <div className={`w-2 h-2 rounded-full ${bgColor}`}></div>
+        </div>
     );
-  }
-
-  const displayValue = () => {
-    if (type === 'number') {
-        return `₹${Number(value).toFixed(2)}`;
-    }
-    return value;
-  }
-
-  return (
-    <div onClick={() => setIsEditing(true)} className="cursor-pointer min-h-[32px] flex items-center">
-      {displayValue()}
-    </div>
-  );
 };
-
 
 export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
     const { toast } = useToast();
-    const [_, startTransition] = useTransition();
+    const [isPending, startTransition] = useTransition();
 
-    const handleUpdate = (id: number, updates: Partial<MenuItem>) => {
+    const handleDelete = (id: number) => {
         startTransition(async () => {
-            await updateMenuItem(id, updates);
-            toast({ title: "Success", description: "Menu item updated." });
+            await deleteMenuItem(id);
+            toast({ title: "Success", description: "Menu item deleted." });
         });
     };
 
@@ -73,33 +50,43 @@ export function MenuTable({ menuItems }: { menuItems: MenuItem[] }) {
             <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
             <TableHead>Food Type</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {menuItems.map((item) => (
             <TableRow key={item.id}>
+              <TableCell>{item.name}</TableCell>
+              <TableCell>{item.category}</TableCell>
+              <TableCell>₹{item.price.toFixed(2)}</TableCell>
               <TableCell>
-                <EditableCell value={item.name} onSave={(newValue) => handleUpdate(item.id, { name: newValue as string })} />
+                <div className="flex items-center gap-2">
+                    <VegNonVegIndicator foodType={item.foodType} />
+                    <span>{item.foodType.charAt(0).toUpperCase() + item.foodType.slice(1)}</span>
+                </div>
               </TableCell>
-              <TableCell>
-                <EditableCell value={item.category} onSave={(newValue) => handleUpdate(item.id, { category: newValue as string })} />
-              </TableCell>
-              <TableCell>
-                <EditableCell value={item.price} type="number" onSave={(newValue) => handleUpdate(item.id, { price: parseFloat(newValue as string) })} />
-              </TableCell>
-              <TableCell>
-                <Select
-                    defaultValue={item.foodType}
-                    onValueChange={(value) => handleUpdate(item.id, { foodType: value as 'veg' | 'non-veg' })}
-                >
-                    <SelectTrigger className="w-[120px]">
-                        <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="veg">Veg</SelectItem>
-                        <SelectItem value="non-veg">Non-Veg</SelectItem>
-                    </SelectContent>
-                </Select>
+              <TableCell className="text-right">
+                <MenuItemDialog menuItem={item}>
+                    <Button variant="ghost" size="icon"><Pencil className="h-4 w-4"/></Button>
+                </MenuItemDialog>
+                
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" disabled={isPending}><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the menu item.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDelete(item.id)}>Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
               </TableCell>
             </TableRow>
           ))}

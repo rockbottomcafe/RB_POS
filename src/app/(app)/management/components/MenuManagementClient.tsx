@@ -7,6 +7,8 @@ import { MenuTable } from './MenuTable';
 import { bulkUploadMenu } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { MenuItemDialog } from './MenuItemDialog';
+import { PlusCircle } from 'lucide-react';
 
 export function MenuManagementClient({ initialMenuItems }: { initialMenuItems: MenuItem[] }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -60,6 +62,11 @@ export function MenuManagementClient({ initialMenuItems }: { initialMenuItems: M
                 </label>
             </Button>
             <input id="file-upload" type="file" className="hidden" onChange={handleFileUpload} accept=".xlsx, .xls" disabled={isPending} />
+            <MenuItemDialog>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Item
+              </Button>
+            </MenuItemDialog>
         </div>
       </div>
       {isPending && <p>Processing upload...</p>}
