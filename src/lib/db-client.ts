@@ -7,13 +7,6 @@ import fs from 'fs';
 const dbDir = path.join(process.cwd(), '.db');
 const dbPath = path.join(dbDir, 'local.db');
 
-// In a development environment, you might want to ensure a clean slate on startup.
-// NOTE: This will delete the database file on every server restart.
-if (process.env.NODE_ENV === 'development' && fs.existsSync(dbPath)) {
-  fs.unlinkSync(dbPath);
-  console.log('Removed existing database for development.');
-}
-
 // Ensure the directory exists
 fs.mkdirSync(dbDir, { recursive: true });
 
@@ -96,6 +89,26 @@ function initializeDb() {
         { name: 'Butter Chicken', category: 'Main Course', price: 12.00, foodType: 'non-veg' },
         { name: 'Palak Paneer', category: 'Main Course', price: 10.00, foodType: 'veg' },
     ]);
+  }
+
+  // Migration for occupied_at column
+  try {
+    const tableInfo = db.prepare("PRAGMA table_info(floor_tables)").all() as {name: string}[];
+    if (!tableInfo.some(col => col.name === 'occupied_at')) {
+        db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
+    }
+  } catch (err) {
+      console.error('Error during floor_tables migration:', err);
+  }
+
+  // Migration for discount column
+  try {
+      const orderTableInfo = db.prepare("PRAGMA table_info(orders)").all() as { name: string }[];
+      if (!orderTableInfo.some(col => col.name === 'discount')) {
+          db.exec('ALTER TABLE orders ADD COLUMN discount REAL DEFAULT 0');
+      }
+  } catch (err) {
+      console.error('Error during orders migration:', err);
   }
 
   console.log('Database initialized successfully.');
