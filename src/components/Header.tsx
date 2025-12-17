@@ -3,7 +3,16 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
-import { LayoutGrid, ClipboardList } from 'lucide-react';
+import { LayoutGrid, ClipboardList, Settings, Table, List } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
 
 const Logo = () => (
     <Link href="/floor-plan" className="flex items-center gap-2">
@@ -19,7 +28,7 @@ export function Header() {
 
   const navLinks = [
     { href: '/floor-plan', label: 'Floor Plan', icon: LayoutGrid },
-    { href: '/management', label: 'Menu Management', icon: ClipboardList },
+    { href: '/management', label: 'Menu Items', icon: ClipboardList },
   ];
 
   return (
@@ -41,6 +50,46 @@ export function Header() {
               {link.label}
             </Link>
           ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-foreground/60 hover:text-foreground/80 focus:ring-0">
+                  Management
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Management</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="#"><Table className="mr-2"/> Table Management</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="#"><List className="mr-2"/> Menu Categories</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-foreground/60 hover:text-foreground/80 focus:ring-0">
+                  <Settings />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuLabel>Settings</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="#">Printer</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="#">Logo</Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild>
+                  <Link href="#">Invoice Format</Link>
+                </DropdownMenuItem>
+                 <DropdownMenuItem asChild>
+                  <Link href="#">Currency</Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
         </nav>
       </div>
     </header>

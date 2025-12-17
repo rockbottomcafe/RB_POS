@@ -17,6 +17,7 @@ export interface Table {
   status: TableStatus;
   x_pos: number;
   y_pos: number;
+  occupied_at: string | null;
 }
 
 export interface Order {

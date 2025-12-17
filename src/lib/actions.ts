@@ -69,7 +69,15 @@ export async function updateTablePosition(id: number, x_pos: number, y_pos: numb
 }
 
 export async function updateTableStatus(id: number, status: TableStatus) {
-    db.prepare('UPDATE floor_tables SET status = ? WHERE id = ?').run(status, id);
+    let occupiedAtClause = "";
+    if (status === 'Occupied') {
+        occupiedAtClause = ", occupied_at = CURRENT_TIMESTAMP";
+    } else if (status === 'Vacant') {
+        occupiedAtClause = ", occupied_at = NULL";
+    }
+    
+    db.prepare(`UPDATE floor_tables SET status = ?${occupiedAtClause} WHERE id = ?`).run(status, id);
+
     revalidatePath('/floor-plan');
     revalidatePath(`/pos/${id}`);
 }

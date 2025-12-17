@@ -20,7 +20,8 @@ function initializeDb() {
       name TEXT NOT NULL,
       status TEXT CHECK(status IN ('Vacant', 'Occupied', 'Billed')) NOT NULL DEFAULT 'Vacant',
       x_pos INTEGER NOT NULL,
-      y_pos INTEGER NOT NULL
+      y_pos INTEGER NOT NULL,
+      occupied_at DATETIME
     );
     
     CREATE TABLE IF NOT EXISTS orders (
@@ -73,6 +74,14 @@ function initializeDb() {
         { name: 'Croissant', category: 'Pastries', price: 2.75, foodType: 'veg', tax: 0.05 },
     ]);
   }
+
+  // Add occupied_at column if it doesn't exist
+  try {
+    db.prepare('SELECT occupied_at FROM floor_tables LIMIT 1').get();
+  } catch (e) {
+    db.exec('ALTER TABLE floor_tables ADD COLUMN occupied_at DATETIME');
+  }
+
 
   console.log('Database initialized successfully.');
 }
