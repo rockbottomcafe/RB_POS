@@ -1,4 +1,5 @@
 import { Header } from '@/components/Header';
+import { Sidebar } from '@/components/Sidebar';
 
 export default function AppLayout({
   children,
@@ -6,9 +7,12 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background font-sans antialiased">
-      <Header />
-      <main className="container mx-auto py-8">{children}</main>
+    <div className="flex min-h-screen w-full flex-col bg-muted/40">
+      <Sidebar />
+      <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-16">
+        <Header />
+        <main className="p-4 sm:px-6 sm:py-0">{children}</main>
+      </div>
     </div>
   );
 }

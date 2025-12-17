@@ -51,7 +51,7 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
   try {
     transaction(data);
     revalidatePath('/management');
-    return { success: true, message: `${data.length} items processed.` };
+    return { success: true, message: `${data.length} processed.` };
   } catch (error) {
     console.error(error);
     return { success: false, message: 'An error occurred during the bulk upload.' };
@@ -206,4 +206,21 @@ export async function markAsBilled(orderId: number, tableId: number) {
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');
     return { orderId, tableId };
+}
+
+// Dashboard Actions
+export async function getDashboardStats() {
+    const totalSales = db.prepare("SELECT SUM(total) as total FROM orders WHERE status = 'paid'").get() as { total: number };
+    const totalInvoices = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'paid'").get() as { count: number };
+    const dineInSales = db.prepare("SELECT SUM(o.total) as total FROM orders o JOIN floor_tables t ON o.table_id = t.id WHERE o.status = 'paid'").get() as { total: number };
+    const activeTables = db.prepare("SELECT COUNT(*) as count FROM floor_tables WHERE status != 'Vacant'").get() as { count: number };
+    const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open'").get() as { count: number };
+    
+    return {
+        totalSales: totalSales?.total || 0,
+        totalInvoices: totalInvoices?.count || 0,
+        dineInSales: dineInSales?.total || 0,
+        activeTables: activeTables?.count || 0,
+        liveOrders: liveOrders?.count || 0,
+    };
 }
