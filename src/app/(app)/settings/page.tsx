@@ -8,13 +8,15 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Textarea } from '@/components/ui/textarea';
 
 type LogoPlacement = 'left' | 'center' | 'right';
 
 export default function SettingsPage() {
   const [logo, setLogo] = useState<string | null>(null);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPlacement, setLogoPlacement] = useState<LogoPlacement>('center');
+  const [headerText, setHeaderText] = useState('COFFEE HOUSE');
+  const [footerText, setFooterText] = useState('Thank you for your visit!');
   const { toast } = useToast();
 
   useEffect(() => {
@@ -26,12 +28,19 @@ export default function SettingsPage() {
     if (savedPlacement) {
         setLogoPlacement(savedPlacement);
     }
+    const savedHeaderText = localStorage.getItem('cafe-invoice-header');
+    if (savedHeaderText) {
+        setHeaderText(savedHeaderText);
+    }
+    const savedFooterText = localStorage.getItem('cafe-invoice-footer');
+    if (savedFooterText) {
+        setFooterText(savedFooterText);
+    }
   }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setLogoFile(file);
       const reader = new FileReader();
       reader.onloadend = () => {
         setLogo(reader.result as string);
@@ -43,8 +52,13 @@ export default function SettingsPage() {
   const handleSaveAppearance = () => {
     if (logo) {
       localStorage.setItem('cafe-logo', logo);
+    } else {
+      localStorage.removeItem('cafe-logo');
     }
     localStorage.setItem('cafe-logo-placement', logoPlacement);
+    localStorage.setItem('cafe-invoice-header', headerText);
+    localStorage.setItem('cafe-invoice-footer', footerText);
+
     toast({ title: 'Success', description: 'Appearance settings saved.' });
     window.dispatchEvent(new Event('storage')); // Notify other components of storage change
   };
@@ -55,7 +69,7 @@ export default function SettingsPage() {
         <h1 className="text-3xl font-bold font-headline">Settings</h1>
         <p className="text-muted-foreground">Manage your cafe's settings.</p>
       </div>
-      <Tabs defaultValue="general" className="space-y-4">
+      <Tabs defaultValue="appearance" className="space-y-4">
         <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="printer">Printer</TabsTrigger>
@@ -106,10 +120,10 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle>Appearance</CardTitle>
               <CardDescription>
-                Customize the look and feel of your POS.
+                Customize the look and feel of your POS and invoices.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
                 <div className="space-y-2">
                     <Label htmlFor="logo-upload">Upload Logo</Label>
                     <Input id="logo-upload" type="file" className="max-w-xs" onChange={handleFileChange} accept="image/*"/>
@@ -149,6 +163,35 @@ export default function SettingsPage() {
                     Select where the logo should appear on the printed invoice.
                   </p>
                 </div>
+
+                <div className="space-y-2">
+                    <Label htmlFor="invoice-header">Invoice Header Text</Label>
+                    <Textarea 
+                      id="invoice-header" 
+                      value={headerText}
+                      onChange={(e) => setHeaderText(e.target.value)}
+                      placeholder="e.g., Your address, phone number, or a welcome message."
+                      rows={3}
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        This text appears below the logo on the printed invoice.
+                    </p>
+                </div>
+
+                 <div className="space-y-2">
+                    <Label htmlFor="invoice-footer">Invoice Footer Text</Label>
+                    <Textarea 
+                      id="invoice-footer" 
+                      value={footerText}
+                      onChange={(e) => setFooterText(e.target.value)}
+                      placeholder="e.g., Thank you! Visit again!"
+                      rows={3}
+                    />
+                    <p className="text-sm text-muted-foreground">
+                        This text appears at the very bottom of the printed invoice.
+                    </p>
+                </div>
+
                 <Button onClick={handleSaveAppearance}>Save Appearance</Button>
             </CardContent>
           </Card>

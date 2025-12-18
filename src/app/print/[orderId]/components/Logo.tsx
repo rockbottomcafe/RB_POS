@@ -5,9 +5,19 @@ import { cn } from "@/lib/utils";
 
 type LogoPlacement = 'left' | 'center' | 'right';
 
+const DefaultLogo = () => (
+    <div className="w-10 h-10 rounded-full bg-red-600 flex flex-col items-center justify-center text-white p-1">
+        <div className="text-[0.5rem] font-bold leading-none">PREMIUM</div>
+        <div className="text-sm font-extrabold leading-tight tracking-tighter">Rock</div>
+        <div className="text-sm font-extrabold leading-tight tracking-tighter">Bott..m</div>
+        <div className="text-[0.4rem] font-semibold leading-none">COFFEE HOUSE</div>
+    </div>
+);
+
 export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
     const [logo, setLogo] = useState<string | null>(null);
     const [placement, setPlacement] = useState<LogoPlacement>('center');
+    const [headerText, setHeaderText] = useState<string | null>(null);
     const [hasLoaded, setHasLoaded] = useState(false);
 
     useEffect(() => {
@@ -25,6 +35,8 @@ export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
         if (savedPlacement) {
             setPlacement(savedPlacement);
         }
+        const savedHeaderText = localStorage.getItem('cafe-invoice-header');
+        setHeaderText(savedHeaderText || 'COFFEE HOUSE');
     }, [onLogoLoad, hasLoaded]);
 
     const handleImageLoad = () => {
@@ -54,12 +66,10 @@ export const Logo = ({ onLogoLoad }: { onLogoLoad?: () => void }) => {
                     />
                  </div>
             ) : (
-                <div className="p-2 rounded-full bg-red-600 text-white">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-coffee"><path d="M17 8h-7a4 4 0 0 0-4 4 4 4 0 0 0 4 4h7"/><path d="M20 8v8"/><path d="M16 16v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
-                </div>
+                <DefaultLogo />
             )}
             <h1 className="text-xl font-bold text-black mt-2">Cafe Rock Bottom</h1>
-            <p className="text-xs">COFFEE HOUSE</p>
+            {headerText && <p className="text-xs whitespace-pre-wrap">{headerText}</p>}
         </div>
     );
 };

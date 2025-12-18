@@ -1,4 +1,3 @@
-
 'use client';
 import type { Order, OrderItem, Table } from "@/lib/types";
 import { useEffect, useState, useCallback } from "react";
@@ -13,6 +12,12 @@ const formatDuration = (seconds: number | null) => {
 
 export function PrintReceipt({ order, items, table }: { order: Order; items: OrderItem[]; table: Table }) {
     const [logoLoaded, setLogoLoaded] = useState(false);
+    const [footerText, setFooterText] = useState<string | null>(null);
+
+    useEffect(() => {
+        const savedFooterText = localStorage.getItem('cafe-invoice-footer');
+        setFooterText(savedFooterText || 'Thank you for your visit!');
+    }, []);
 
     const handlePrint = useCallback(() => {
         // Delay print slightly to ensure all content (especially images) is rendered
@@ -23,10 +28,10 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
     }, []);
 
     useEffect(() => {
-      if (logoLoaded) {
+      if (logoLoaded && footerText !== null) {
         handlePrint();
       }
-    }, [logoLoaded, handlePrint]);
+    }, [logoLoaded, footerText, handlePrint]);
 
     const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
     const discount = order.discount || 0;
@@ -89,9 +94,11 @@ export function PrintReceipt({ order, items, table }: { order: Order; items: Ord
 
             <hr className="border-dashed border-black"/>
 
-            <div className="text-center mt-4 text-xs">
-                <p>Thank you for your visit!</p>
-            </div>
+            {footerText && (
+                <div className="text-center mt-4 text-xs whitespace-pre-wrap">
+                    <p>{footerText}</p>
+                </div>
+            )}
         </div>
     );
 }
