@@ -196,139 +196,137 @@ export function OrderSidebar({
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
-      <CardContent className="flex-grow overflow-hidden p-0">
-        <ScrollArea className="h-full">
-            <div className="p-6 space-y-4">
-              {orderItems.length === 0 ? (
-                <p className="text-muted-foreground">No items in order.</p>
-              ) : (
-                <div className="space-y-4">
-                  {orderItems.map((item) => (
-                    <div key={item.id} className="flex justify-between items-start">
-                      <div>
-                        <p className="font-medium">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          ₹{item.price.toFixed(2)}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                        >
-                          -
-                        </Button>
-                        <Input
-                          type="number"
-                          value={item.quantity}
-                          onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                          className="w-16 h-8 text-center"
-                        />
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-8 w-8"
-                          onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                        >
-                          +
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-destructive"
-                          onClick={() => onRemoveItem(item.id)}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="p-6 pt-0">
-                <Separator className="my-4" />
-                <div className="space-y-2">
-                <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span>₹{subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                    <Label htmlFor="discount">Discount</Label>
+      <CardContent className="flex-grow overflow-auto p-0">
+        <ScrollArea className="h-full px-6">
+          {orderItems.length === 0 ? (
+            <p className="text-muted-foreground">No items in order.</p>
+          ) : (
+            <div className="space-y-4">
+              {orderItems.map((item) => (
+                <div key={item.id} className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      ₹{item.price.toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                    >
+                      -
+                    </Button>
                     <Input
-                    id="discount"
-                    type="number"
-                    value={discount}
-                    onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
-                    className="w-24 h-8"
-                    placeholder="0.00"
+                      type="number"
+                      value={item.quantity}
+                      onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
+                      className="w-16 h-8 text-center"
                     />
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                    >
+                      +
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => onRemoveItem(item.id)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-                <Separator className="my-2" />
-                <div className="flex justify-between font-bold text-lg">
-                    <span>Total</span>
-                    <span>₹{total.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                    <span>Duration</span>
-                    <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
-                </div>
-                </div>
+              ))}
             </div>
+          )}
         </ScrollArea>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 pt-4 border-t">
-        <Button
-          className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
-          onClick={handlePlaceOrder}
-          disabled={isPending || orderItems.length === 0}
-        >
-          {isPending ? 'Placing Order...' : 'Place / Update Order'}
-        </Button>
-        <div className="grid grid-cols-2 gap-2 w-full">
-          <Button
-            className="w-full"
-            onClick={handlePrintBill}
-            disabled={isPending || !orderId}
-          >
-            Print Bill
-          </Button>
-          <Button
-            className="w-full"
-            onClick={handleFinalizeBill}
-            disabled={isPending || !orderId}
-            variant="default"
-          >
-            Finalize & Pay
-          </Button>
+      <CardFooter className="flex-shrink-0 flex flex-col gap-2 pt-4 border-t">
+        <div className="w-full space-y-2 px-6">
+            <Separator />
+            <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>₹{subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center">
+                <Label htmlFor="discount">Discount</Label>
+                <Input
+                id="discount"
+                type="number"
+                value={discount}
+                onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
+                className="w-24 h-8"
+                placeholder="0.00"
+                />
+            </div>
+            <Separator className="my-2" />
+            <div className="flex justify-between font-bold text-lg">
+                <span>Total</span>
+                <span>₹{total.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+                <span>Duration</span>
+                <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
+            </div>
         </div>
-         <AlertDialog>
-            <AlertDialogTrigger asChild>
+        <div className="w-full flex flex-col gap-2 pt-4">
+            <Button
+              className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
+              onClick={handlePlaceOrder}
+              disabled={isPending || orderItems.length === 0}
+            >
+              {isPending ? 'Placing Order...' : 'Place / Update Order'}
+            </Button>
+            <div className="grid grid-cols-2 gap-2 w-full">
               <Button
-                variant="destructive"
                 className="w-full"
-                size="sm"
-                disabled={isPending}
+                onClick={handlePrintBill}
+                disabled={isPending || !orderId}
               >
-                Clear Order
+                Print Bill
               </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will clear all items from the
-                  current order.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>No</AlertDialogCancel>
-                <AlertDialogAction onClick={onClearOrder}>Yes, Clear</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+              <Button
+                className="w-full"
+                onClick={handleFinalizeBill}
+                disabled={isPending || !orderId}
+                variant="default"
+              >
+                Finalize & Pay
+              </Button>
+            </div>
+            <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="destructive"
+                    className="w-full"
+                    size="sm"
+                    disabled={isPending}
+                  >
+                    Clear Order
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will clear all items from the
+                      current order.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>No</AlertDialogCancel>
+                    <AlertDialogAction onClick={onClearOrder}>Yes, Clear</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </div>
       </CardFooter>
     </Card>
   );
