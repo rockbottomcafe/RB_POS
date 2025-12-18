@@ -58,8 +58,8 @@ const Logo = () => {
                 <DefaultLogo />
             )}
             <div>
-                <h1 className="text-3xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
-                <p className='text-md font-semibold text-primary tracking-wider'>COFFEE HOUSE</p>
+                <h1 className="text-xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
+                <p className='text-sm font-semibold text-primary tracking-wider'>COFFEE HOUSE</p>
             </div>
         </Link>
     );
