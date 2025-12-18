@@ -73,6 +73,14 @@ export default function LoginPage() {
     }
   };
 
+  if (loading || (!loading && user)) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-muted/40">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-muted/40">
       <Card className="w-full max-w-sm">
