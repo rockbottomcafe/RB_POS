@@ -192,12 +192,12 @@ export function OrderSidebar({
   };
 
   return (
-    <Card className="sticky top-24">
+    <Card className="sticky top-24 h-[calc(100vh-12rem)]">
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-[35vh] pr-4">
+      <CardContent className='h-[calc(100%-280px)]'>
+        <ScrollArea className="h-full pr-4">
           {orderItems.length === 0 ? (
             <p className="text-muted-foreground">No items in order.</p>
           ) : (
@@ -275,7 +275,7 @@ export function OrderSidebar({
           </div>
         </div>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2">
+      <CardFooter className="flex flex-col gap-2 absolute bottom-0 w-full">
         <Button
           className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
           onClick={handlePlaceOrder}
@@ -317,7 +317,7 @@ export function OrderSidebar({
                 <AlertDialogDescription>
                   This action cannot be undone. This will clear all items from the
                   current order.
-                </AlertDialogDescription>
+                </Description>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>No</AlertDialogCancel>

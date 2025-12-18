@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 type CurrentOrderItem = {
   id: number;
@@ -124,24 +125,28 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
             onChange={e => setSearchTerm(e.target.value)}
             className="max-w-xs"
           />
-          <div className="flex items-center gap-2 overflow-x-auto pb-2">
-            {categories.map(category => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? 'default' : 'outline'}
-                onClick={() => setSelectedCategory(category)}
-                className="shrink-0"
-              >
-                {category}
-              </Button>
+          <ScrollArea className="w-full whitespace-nowrap">
+            <div className="flex items-center gap-2 pb-2">
+              {categories.map(category => (
+                <Button
+                  key={category}
+                  variant={selectedCategory === category ? 'default' : 'outline'}
+                  onClick={() => setSelectedCategory(category)}
+                  className="shrink-0"
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
+        <ScrollArea className="h-[calc(100vh-250px)]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {filteredMenuItems.map(item => (
+              <MenuItem key={item.id} item={item} onAddToOrder={addToOrder} />
             ))}
           </div>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filteredMenuItems.map(item => (
-            <MenuItem key={item.id} item={item} onAddToOrder={addToOrder} />
-          ))}
-        </div>
+        </ScrollArea>
       </div>
       <div>
         <OrderSidebar
