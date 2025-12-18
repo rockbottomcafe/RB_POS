@@ -2,12 +2,6 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { Bell } from 'lucide-react';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-  } from "@/components/ui/dropdown-menu"
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
@@ -20,19 +14,26 @@ const DefaultLogo = () => (
 
 const Logo = () => {
     const [logo, setLogo] = useState<string | null>(null);
-
-    const updateLogo = () => {
-        const savedLogo = localStorage.getItem('cafe-logo');
-        setLogo(savedLogo);
-    };
+    const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-        updateLogo();
-        window.addEventListener('storage', updateLogo);
+        setIsClient(true);
+        const savedLogo = localStorage.getItem('cafe-logo');
+        setLogo(savedLogo);
+        
+        const handleStorageChange = () => {
+            const savedLogo = localStorage.getItem('cafe-logo');
+            setLogo(savedLogo);
+        };
+        window.addEventListener('storage', handleStorageChange);
         return () => {
-            window.removeEventListener('storage', updateLogo);
+            window.removeEventListener('storage', handleStorageChange);
         };
     }, []);
+
+    if (!isClient) {
+        return null;
+    }
 
     return (
         <Link href="/dashboard" className="flex items-center gap-2">
@@ -44,15 +45,21 @@ const Logo = () => {
                 <DefaultLogo />
             )}
             <div>
-                <h1 className="text-lg font-bold text-foreground">Cafe Rock Bottom</h1>
-                <p className='text-xs text-muted-foreground'>COFFEE HOUSE</p>
+                <h1 className="text-xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
+                <p className='text-sm font-semibold text-muted-foreground tracking-wider'>COFFEE HOUSE</p>
             </div>
         </Link>
     );
 };
 
 const HeaderClientContent = () => {
-    const { signOut } = useAuth();
+    const { signOut, user } = useAuth();
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
     return (
         <>
             <div className='hidden sm:block'>
@@ -75,9 +82,11 @@ const HeaderClientContent = () => {
                 <Bell className="h-5 w-5" />
                 <span className="sr-only">Toggle notifications</span>
                 </Button>
-                <Button variant="destructive" onClick={signOut} disabled>
-                    Log Out
-                </Button>
+                {isClient && user && (
+                    <Button variant="destructive" onClick={signOut}>
+                        Log Out
+                    </Button>
+                )}
             </div>
         </>
     )
