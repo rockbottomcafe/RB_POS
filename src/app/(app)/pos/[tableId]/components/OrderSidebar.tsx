@@ -317,7 +317,7 @@ export function OrderSidebar({
                 <AlertDialogDescription>
                   This action cannot be undone. This will clear all items from the
                   current order.
-                </Description>
+                </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>No</AlertDialogCancel>
