@@ -78,8 +78,8 @@ const HeaderClientContent = () => {
             </div>
             <div className="flex-1" />
             <nav className='flex items-center gap-4'>
-                <Button asChild variant="ghost" className="hover:text-primary"><Link href="/management">Management</Link></Button>
-                <Button asChild variant="ghost" className='text-foreground hover:text-primary'><Link href="/settings">Settings</Link></Button>
+                <Button asChild variant="ghost" className="hover:text-primary text-lg"><Link href="/management">Management</Link></Button>
+                <Button asChild variant="ghost" className='text-foreground hover:text-primary text-lg'><Link href="/settings">Settings</Link></Button>
             </nav>
             <div className='flex items-center gap-2 text-sm text-muted-foreground'>
                 <div className="w-4 h-4 text-primary" />
