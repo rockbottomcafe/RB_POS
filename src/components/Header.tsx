@@ -5,6 +5,7 @@ import { Bell } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
+import { Skeleton } from './ui/skeleton';
 
 const DefaultLogo = () => (
     <div className="w-10 h-10 rounded-full bg-red-600 flex flex-col items-center justify-center text-white p-1">
@@ -14,6 +15,7 @@ const DefaultLogo = () => (
         <div className="text-[0.4rem] font-semibold leading-none">COFFEE HOUSE</div>
     </div>
 );
+
 
 const Logo = () => {
     const [logo, setLogo] = useState<string | null>(null);
@@ -35,15 +37,15 @@ const Logo = () => {
     }, []);
 
     if (!isClient) {
-        return (
-            <div className="flex items-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-muted animate-pulse" />
-                <div>
-                    <div className="h-6 w-40 rounded-md bg-muted animate-pulse" />
-                    <div className="h-4 w-24 mt-1 rounded-md bg-muted animate-pulse" />
-                </div>
+      return (
+        <div className="flex items-center gap-2">
+            <Skeleton className="w-10 h-10 rounded-full" />
+            <div>
+                <Skeleton className="h-6 w-40" />
+                <Skeleton className="h-4 w-24 mt-1" />
             </div>
-        );
+        </div>
+      )
     }
 
     return (
