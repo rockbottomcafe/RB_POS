@@ -77,7 +77,22 @@ export async function bulkUploadMenu(buffer: ArrayBuffer) {
 
 // Table Actions
 export async function getTables(): Promise<Table[]> {
-  return db.prepare('SELECT * FROM floor_tables ORDER BY y_pos, x_pos').all() as Table[];
+  const query = `
+    SELECT 
+      ft.*,
+      CASE 
+        WHEN ft.status = 'Occupied' THEN o.total
+        ELSE NULL 
+      END as orderTotal
+    FROM floor_tables ft
+    LEFT JOIN (
+      SELECT table_id, total
+      FROM orders
+      WHERE status IN ('open', 'billed')
+    ) o ON ft.id = o.table_id
+    ORDER BY ft.y_pos, ft.x_pos
+  `;
+  return db.prepare(query).all() as Table[];
 }
 
 export async function updateTablePosition(id: number, x_pos: number, y_pos: number) {

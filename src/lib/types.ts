@@ -18,6 +18,7 @@ export interface Table {
   x_pos: number;
   y_pos: number;
   occupied_at: string | null;
+  orderTotal?: number;
 }
 
 export interface Order {

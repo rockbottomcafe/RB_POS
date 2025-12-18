@@ -120,6 +120,7 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
             <TableRow>
               <TableHead>Table Name</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Order Value</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -128,6 +129,9 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
               <TableRow key={table.id}>
                 <TableCell>{table.name}</TableCell>
                 <TableCell>{table.status}</TableCell>
+                <TableCell>
+                  {table.status === 'Occupied' && table.orderTotal != null ? `₹${table.orderTotal.toFixed(2)}` : '-'}
+                </TableCell>
                 <TableCell className="text-right">
                   <EditTableDialog table={table} onUpdate={handleUpdateTable} isPending={isPending} />
                   <AlertDialog>
@@ -157,6 +161,9 @@ export function TableManagementClient({ initialTables }: { initialTables: Table[
                     <TableRow key={table.id}>
                         <TableCell>{table.name}</TableCell>
                         <TableCell>{table.status}</TableCell>
+                        <TableCell>
+                          <Skeleton className="h-5 w-20" />
+                        </TableCell>
                         <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
                                 <Skeleton className="h-10 w-10" />
