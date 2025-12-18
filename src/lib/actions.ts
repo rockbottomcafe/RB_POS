@@ -267,12 +267,16 @@ export async function markAsBilled(orderId: number, tableId: number) {
 
 // Dashboard Actions
 export async function getDashboardStats() {
-    const totalSales = db.prepare("SELECT SUM(total) as total FROM orders WHERE status = 'paid'").get() as { total: number };
-    const totalInvoices = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'paid'").get() as { count: number };
-    const dineInSales = db.prepare("SELECT SUM(o.total) as total FROM orders o JOIN floor_tables t ON o.table_id = t.id WHERE o.status = 'paid'").get() as { total: number };
+    const today = new Date().toISOString().split('T')[0];
+    const startDate = `${today} 00:00:00`;
+    const endDate = `${today} 23:59:59`;
+
+    const totalSales = db.prepare("SELECT SUM(total) as total FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const totalInvoices = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { count: number };
+    const dineInSales = db.prepare("SELECT SUM(o.total) as total FROM orders o JOIN floor_tables t ON o.table_id = t.id WHERE o.status = 'paid' AND o.created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
     const activeTables = db.prepare("SELECT COUNT(*) as count FROM floor_tables WHERE status != 'Vacant'").get() as { count: number };
-    const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open'").get() as { count: number };
-    const totalDiscount = db.prepare("SELECT SUM(discount) as total FROM orders WHERE status = 'paid'").get() as { total: number };
+    const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { count: number };
+    const totalDiscount = db.prepare("SELECT SUM(discount) as total FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
 
     return {
         totalSales: totalSales?.total || 0,
