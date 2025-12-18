@@ -7,8 +7,11 @@ import Image from 'next/image';
 import { useAuth } from '@/firebase';
 
 const DefaultLogo = () => (
-    <div className="bg-red-600 text-white p-2 rounded-full">
-         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-coffee"><path d="M17 8h-7a4 4 0 0 0-4 4 4 4 0 0 0 4 4h7"/><path d="M20 8v8"/><path d="M16 16v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
+    <div className="w-10 h-10 rounded-full bg-red-600 flex flex-col items-center justify-center text-white p-1">
+        <div className="text-[0.5rem] font-bold leading-none">PREMIUM</div>
+        <div className="text-sm font-extrabold leading-tight tracking-tighter">Rock</div>
+        <div className="text-sm font-extrabold leading-tight tracking-tighter">Bott..m</div>
+        <div className="text-[0.4rem] font-semibold leading-none">COFFEE HOUSE</div>
     </div>
 );
 
@@ -32,7 +35,15 @@ const Logo = () => {
     }, []);
 
     if (!isClient) {
-        return null;
+        return (
+            <div className="flex items-center gap-2">
+                <div className="w-10 h-10 rounded-full bg-muted animate-pulse" />
+                <div>
+                    <div className="h-6 w-40 rounded-md bg-muted animate-pulse" />
+                    <div className="h-4 w-24 mt-1 rounded-md bg-muted animate-pulse" />
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -45,8 +56,8 @@ const Logo = () => {
                 <DefaultLogo />
             )}
             <div>
-                <h1 className="text-xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
-                <p className='text-sm font-semibold text-muted-foreground tracking-wider'>COFFEE HOUSE</p>
+                <h1 className="text-3xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
+                <p className='text-md font-semibold text-primary tracking-wider'>COFFEE HOUSE</p>
             </div>
         </Link>
     );
@@ -94,7 +105,7 @@ const HeaderClientContent = () => {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-20 items-center gap-4 border-b bg-card px-4 sm:px-6">
         <HeaderClientContent />
     </header>
   );
