@@ -61,7 +61,7 @@ export function Table({ table, className, ...props }: TableProps) {
       <span className="text-2xl md:text-4xl font-bold text-white tracking-wider" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.2)' }}>{table.name}</span>
       <span className="text-xs md:text-sm text-white/80 font-medium">{table.status}</span>
       {table.status === 'Occupied' && table.orderTotal != null && (
-          <span className="text-sm font-bold text-white">₹{table.orderTotal.toFixed(2)}</span>
+          <span className="text-lg md:text-xl font-extrabold text-white">₹{table.orderTotal.toFixed(2)}</span>
       )}
       {(table.status === 'Occupied' || table.status === 'Billed') && table.occupied_at && (
         <TableTimer occupiedAt={table.occupied_at} />
