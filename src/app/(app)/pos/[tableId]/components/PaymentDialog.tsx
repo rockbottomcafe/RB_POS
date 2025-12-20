@@ -51,11 +51,11 @@ export function PaymentDialog({ isOpen, onOpenChange, orderId, tableId, totalAmo
   }, [isOpen, totalAmount]);
   
   const paidAmount = useMemo(() => {
-    return Object.values(payments).reduce((acc, amount) => acc + amount, 0);
+    return Object.values(payments).reduce((acc, amount) => acc + (amount || 0), 0);
   }, [payments]);
 
-  const remainingAmount = useMemo(() => {
-    return totalAmount - paidAmount;
+  const balance = useMemo(() => {
+    return paidAmount - totalAmount;
   }, [totalAmount, paidAmount]);
 
   const handlePaymentChange = (method: string, value: string) => {
@@ -64,10 +64,11 @@ export function PaymentDialog({ isOpen, onOpenChange, orderId, tableId, totalAmo
   };
 
   const handleFinalize = () => {
-    if (remainingAmount > 0.01 || remainingAmount < -0.01) { // Allow for small float inaccuracies
+    // Check if the paid amount is less than the total amount
+    if (balance < -0.01) { // Allow for small float inaccuracies
       toast({
         title: 'Error',
-        description: 'The paid amount does not match the total bill.',
+        description: 'The paid amount is less than the total bill.',
         variant: 'destructive',
       });
       return;
@@ -95,6 +96,8 @@ export function PaymentDialog({ isOpen, onOpenChange, orderId, tableId, totalAmo
       }
     });
   };
+
+  const isFinalizeDisabled = isPending || balance < -0.01;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -144,17 +147,24 @@ export function PaymentDialog({ isOpen, onOpenChange, orderId, tableId, totalAmo
                 <span>Total Paid:</span>
                 <span>₹{paidAmount.toFixed(2)}</span>
             </div>
-             <div className="flex justify-between font-bold text-lg text-green-600">
-                <span>Remaining:</span>
-                <span>₹{remainingAmount.toFixed(2)}</span>
-            </div>
+             {balance < -0.01 ? (
+                <div className="flex justify-between font-bold text-lg text-red-600">
+                    <span>Remaining:</span>
+                    <span>₹{(-balance).toFixed(2)}</span>
+                </div>
+             ) : (
+                <div className="flex justify-between font-bold text-lg text-green-600">
+                    <span>Change:</span>
+                    <span>₹{balance.toFixed(2)}</span>
+                </div>
+             )}
           </div>
         </div>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">Cancel</Button>
           </DialogClose>
-          <Button onClick={handleFinalize} disabled={isPending || (remainingAmount > 0.01 || remainingAmount < -0.01) }>
+          <Button onClick={handleFinalize} disabled={isFinalizeDisabled}>
             {isPending ? 'Finalizing...' : 'Finalize Payment'}
           </Button>
         </DialogFooter>
