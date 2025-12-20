@@ -271,7 +271,8 @@ export async function finalizeBill(
             durationSeconds = Math.floor((now - occupiedTime) / 1000);
         }
         
-        const paymentMethods = payments.map(p => p.method).join(', ');
+        const paymentMethods = payments.map(p => `${p.method}: ${p.amount.toFixed(2)}`).join(', ');
+
 
         db.prepare("UPDATE orders SET status = 'paid', duration_seconds = ?, payment_method = ? WHERE id = ?")
           .run(durationSeconds, paymentMethods, orderId);
@@ -313,9 +314,9 @@ export async function getDashboardStats() {
     const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { count: number };
     const totalDiscount = db.prepare("SELECT SUM(discount) as total FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
     
-    const upiSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'UPI' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
-    const cashSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'Cash' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
-    const cardSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'Card' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const upiSales = db.prepare("SELECT SUM(amount) as total FROM payments p JOIN orders o on p.order_id = o.id WHERE p.method = 'UPI' AND o.created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const cashSales = db.prepare("SELECT SUM(amount) as total FROM payments p JOIN orders o on p.order_id = o.id WHERE p.method = 'Cash' AND o.created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const cardSales = db.prepare("SELECT SUM(amount) as total FROM payments p JOIN orders o on p.order_id = o.id WHERE p.method = 'Card' AND o.created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
 
 
     return {
@@ -392,3 +393,45 @@ export async function getMonthlyReport() {
 
     return getReportData(startDate.toISOString(), endDate.toISOString());
 }
+
+export async function getEodReport(date: string) {
+    const startDate = `${date} 00:00:00`;
+    const endDate = `${date} 23:59:59`;
+  
+    const salesData = await getReportData(startDate, endDate);
+  
+    const paymentMethods = db.prepare(`
+      SELECT method, SUM(amount) as total
+      FROM payments
+      WHERE created_at BETWEEN ? AND ?
+      GROUP BY method
+    `).all(startDate, endDate) as { method: string; total: number }[];
+  
+    const topItems = db.prepare(`
+        SELECT 
+            mi.name, 
+            SUM(oi.quantity) as qty
+        FROM order_items oi
+        JOIN menu_items mi ON oi.menu_item_id = mi.id
+        JOIN orders o ON oi.order_id = o.id
+        WHERE o.status = 'paid' AND o.created_at BETWEEN ? AND ?
+        GROUP BY mi.name
+        ORDER BY qty DESC
+        LIMIT 5
+    `).all(startDate, endDate) as { name: string; qty: number }[];
+
+    const paymentBreakdown = {
+        Cash: paymentMethods.find(p => p.method === 'Cash')?.total || 0,
+        Card: paymentMethods.find(p => p.method === 'Card')?.total || 0,
+        UPI: paymentMethods.find(p => p.method === 'UPI')?.total || 0,
+    }
+  
+    return {
+      date,
+      ...salesData,
+      paymentBreakdown,
+      topItems,
+    };
+  }
+  
+  export type EodReportData = Awaited<ReturnType<typeof getEodReport>>;
