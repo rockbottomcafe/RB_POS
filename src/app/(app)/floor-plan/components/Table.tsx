@@ -17,7 +17,7 @@ const statusColors = {
 
 const formatDuration = (seconds: number) => {
   if (seconds < 0) seconds = 0;
-  const m = Math.round(seconds / 60);
+  const m = Math.floor(seconds / 60);
   return `${m} min`;
 };
 
@@ -40,7 +40,7 @@ const TableTimer = ({ occupiedAt }: { occupiedAt: string }) => {
   }, [occupiedAt]);
 
   return (
-    <div className="text-xs md:text-sm text-white/90 mt-1 font-mono tracking-wider">
+    <div className="text-xs text-white/90 mt-1 font-mono">
       <span>{duration}</span>
     </div>
   );
@@ -51,17 +51,17 @@ export function Table({ table, className, ...props }: TableProps) {
   const content = (
     <div
       className={cn(
-        'w-full h-full p-2 rounded-xl flex flex-col items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl cursor-pointer border-2',
+        'w-full h-full p-2 rounded-xl flex flex-col items-center justify-center transition-all duration-200 shadow-md hover:shadow-lg cursor-pointer border-2',
         statusColors[table.status],
         props.draggable && 'cursor-grab active:cursor-grabbing scale-105 shadow-2xl',
         className
       )}
       {...props}
     >
-      <span className="text-2xl md:text-4xl font-bold text-white tracking-wider" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.2)' }}>{table.name}</span>
-      <span className="text-xs md:text-sm text-white/80 font-medium">{table.status}</span>
+      <span className="text-2xl font-bold text-white" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.2)' }}>{table.name}</span>
+      <span className="text-sm text-white/90 font-medium">{table.status}</span>
       {table.status === 'Occupied' && table.orderTotal != null && (
-          <span className="text-lg md:text-xl font-extrabold text-white">₹{table.orderTotal.toFixed(2)}</span>
+          <span className="text-lg font-bold text-white">₹{table.orderTotal.toFixed(2)}</span>
       )}
       {(table.status === 'Occupied' || table.status === 'Billed') && table.occupied_at && (
         <TableTimer occupiedAt={table.occupied_at} />
