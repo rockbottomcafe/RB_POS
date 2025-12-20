@@ -41,6 +41,7 @@ export default function SettingsPage() {
   const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   const { theme, setTheme, availableThemes } = useTheme();
+  const [notificationEmail, setNotificationEmail] = useState('');
 
   useEffect(() => {
     setIsClient(true);
@@ -60,6 +61,10 @@ export default function SettingsPage() {
     if (savedFooterText) {
         setFooterText(savedFooterText);
     }
+    const savedEmail = localStorage.getItem('cafe-notification-email');
+    if (savedEmail) {
+      setNotificationEmail(savedEmail);
+    }
   }, []);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,6 +77,11 @@ export default function SettingsPage() {
       reader.readAsDataURL(file);
     }
   };
+
+  const handleSaveGeneral = () => {
+    localStorage.setItem('cafe-notification-email', notificationEmail);
+    toast({ title: 'Success', description: 'General settings saved.' });
+  }
 
   const handleSaveAppearance = () => {
     if (logo) {
@@ -116,7 +126,21 @@ export default function SettingsPage() {
                   This symbol will be used across the app.
                 </p>
               </div>
-              <Button>Save Settings</Button>
+              <div className="space-y-2">
+                <Label htmlFor="notification-email">Notification Email</Label>
+                <Input 
+                  id="notification-email" 
+                  type="email" 
+                  placeholder="your-email@example.com"
+                  value={notificationEmail}
+                  onChange={(e) => setNotificationEmail(e.target.value)}
+                  className="max-w-xs" 
+                />
+                 <p className="text-sm text-muted-foreground">
+                  The email address to send EOD reports to.
+                </p>
+              </div>
+              <Button onClick={handleSaveGeneral}>Save Settings</Button>
             </CardContent>
           </Card>
         </TabsContent>
