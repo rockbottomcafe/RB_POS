@@ -1,11 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { Bell } from 'lucide-react';
+import { Bell, BarChart, BookOpen, HelpCircle, History, LayoutDashboard, Settings, Table as TableIcon, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/firebase';
 import { Skeleton } from './ui/skeleton';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 const DefaultLogo = () => (
     <div className="w-10 h-10 rounded-full bg-red-600 flex flex-col items-center justify-center text-white p-1">
@@ -65,9 +67,23 @@ const Logo = () => {
     );
 };
 
+const navItems = [
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/floor-plan', label: 'Dine In', icon: TableIcon },
+    { href: '/management/items', label: 'Menu Management', icon: BookOpen },
+    { href: '/management/tables', label: 'Table Management', icon: Settings },
+    { href: '/history', label: 'Order History', icon: History },
+    { href: '/reports', label: 'Reports', icon: BarChart },
+    { href: '/settings', label: 'Settings', icon: Settings },
+    { href: '#', label: 'Profile', icon: User },
+    { href: '#', label: 'Help', icon: HelpCircle },
+];
+  
+
 const HeaderClientContent = () => {
     const { signOut, user } = useAuth();
     const [isClient, setIsClient] = useState(false);
+    const pathname = usePathname();
 
     useEffect(() => {
         setIsClient(true);
@@ -79,9 +95,17 @@ const HeaderClientContent = () => {
                 <Logo />
             </div>
             <div className="flex-1" />
-            <nav className='hidden sm:flex items-center gap-4'>
-                <Button asChild variant="ghost" className="hover:text-primary text-base font-normal"><Link href="/management">Management</Link></Button>
-                <Button asChild variant="ghost" className='text-foreground hover:text-primary text-base font-normal'><Link href="/settings">Settings</Link></Button>
+            <nav className='hidden lg:flex items-center gap-2'>
+                {navItems.map(item => (
+                    <Button key={item.label} asChild variant="ghost" className={cn(
+                        "hover:text-primary text-sm font-semibold",
+                        pathname.startsWith(item.href) && item.href !== '#' && 'text-primary'
+                        )}>
+                        <Link href={item.href}>
+                            {item.label}
+                        </Link>
+                    </Button>
+                ))}
             </nav>
              <div className="hidden sm:block h-8 border-l border-gray-300 mx-4"></div>
             <div className='hidden sm:flex items-center gap-2 text-sm text-muted-foreground'>
