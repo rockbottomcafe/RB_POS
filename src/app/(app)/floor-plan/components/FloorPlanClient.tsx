@@ -1,3 +1,4 @@
+
 'use client';
 import type { Table as TableType } from '@/lib/types';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { updateTablePosition } from '@/lib/actions';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 
 export function FloorPlanClient({ initialTables }: { initialTables: TableType[] }) {
   const [tables, setTables] = useState(initialTables);
@@ -58,7 +60,10 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
                 key={`${x}-${y}`}
                 onDrop={(e) => rearrangeMode && handleDrop(e, x, y)}
                 onDragOver={rearrangeMode ? handleDragOver : undefined}
-                className="aspect-square border border-dashed border-border/30 rounded-lg flex items-center justify-center relative"
+                className={cn(
+                    "aspect-square border border-dashed border-border/30 rounded-lg flex items-center justify-center relative",
+                    x <= 4 ? 'bg-muted/30' : 'bg-accent/30'
+                )}
               >
                 {table && (
                   <Table 
