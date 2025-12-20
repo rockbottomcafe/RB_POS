@@ -23,32 +23,40 @@ const initialState: ThemeProviderState = {
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<string>(() => {
-    if (typeof window === 'undefined') {
-      return 'Rock Bottom';
-    }
-    return localStorage.getItem('vite-ui-theme') || 'Rock Bottom';
-  });
+  const [theme, setThemeState] = useState<string>('Rock Bottom');
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    const selectedTheme = themes.find((t) => t.name === theme) || themes[0];
-    
-    root.classList.remove(...themes.map(t => t.name.toLowerCase().replace(' ', '-')));
-    root.classList.add(selectedTheme.name.toLowerCase().replace(' ', '-'));
+    setIsMounted(true);
+    const storedTheme = localStorage.getItem('vite-ui-theme') || 'Rock Bottom';
+    setThemeState(storedTheme);
+  }, []);
 
-    for (const [key, value] of Object.entries(selectedTheme.colors)) {
-      root.style.setProperty(key, value);
+
+  useEffect(() => {
+    if (isMounted) {
+      const root = window.document.documentElement;
+      const selectedTheme = themes.find((t) => t.name === theme) || themes[0];
+      
+      root.classList.remove(...themes.map(t => t.name.toLowerCase().replace(' ', '-')));
+      root.classList.add(selectedTheme.name.toLowerCase().replace(' ', '-'));
+
+      for (const [key, value] of Object.entries(selectedTheme.colors)) {
+        root.style.setProperty(key, value);
+      }
     }
-  }, [theme]);
+  }, [theme, isMounted]);
 
   const setTheme = (newTheme: string) => {
     localStorage.setItem('vite-ui-theme', newTheme);
     setThemeState(newTheme);
   };
+  
+  const currentTheme = isMounted ? theme : 'Rock Bottom';
+
 
   const value = {
-    theme,
+    theme: currentTheme,
     setTheme,
     availableThemes: themes,
   };

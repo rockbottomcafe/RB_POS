@@ -38,10 +38,12 @@ export default function SettingsPage() {
   const [logoPlacement, setLogoPlacement] = useState<LogoPlacement>('center');
   const [headerText, setHeaderText] = useState('COFFEE HOUSE');
   const [footerText, setFooterText] = useState('Thank you for your visit!');
+  const [isClient, setIsClient] = useState(false);
   const { toast } = useToast();
   const { theme, setTheme, availableThemes } = useTheme();
 
   useEffect(() => {
+    setIsClient(true);
     const savedLogo = localStorage.getItem('cafe-logo');
     if (savedLogo) {
       setLogo(savedLogo);
@@ -162,7 +164,7 @@ export default function SettingsPage() {
                         The logo will appear on the print receipt and header. Recommended size: 100x100px.
                     </p>
                 </div>
-                 {logo && (
+                 {isClient && logo && (
                   <div className="space-y-2">
                     <Label>Logo Preview</Label>
                     <div className="w-24 h-24 relative bg-muted rounded-md flex items-center justify-center">
