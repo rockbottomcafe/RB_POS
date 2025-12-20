@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -9,8 +10,28 @@ import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
+import { useTheme } from '@/components/ThemeProvider';
+import { cn } from '@/lib/utils';
+import type { Theme } from '@/lib/themes';
 
 type LogoPlacement = 'left' | 'center' | 'right';
+
+const ThemeCard = ({ theme, currentTheme, onSelect }: { theme: Theme, currentTheme: string, onSelect: (themeName: string) => void }) => (
+  <div
+    className={cn(
+      "cursor-pointer rounded-lg border-2 p-4 transition-all",
+      currentTheme === theme.name ? "border-primary" : "border-border"
+    )}
+    onClick={() => onSelect(theme.name)}
+  >
+    <h3 className="font-semibold mb-2">{theme.name}</h3>
+    <div className="flex gap-2">
+      <div className="w-8 h-8 rounded-full" style={{ backgroundColor: `hsl(${theme.colors['--primary']})` }}></div>
+      <div className="w-8 h-8 rounded-full" style={{ backgroundColor: `hsl(${theme.colors['--secondary']})` }}></div>
+      <div className="w-8 h-8 rounded-full" style={{ backgroundColor: `hsl(${theme.colors['--background']})`, border: '1px solid hsl(var(--border))' }}></div>
+    </div>
+  </div>
+);
 
 export default function SettingsPage() {
   const [logo, setLogo] = useState<string | null>(null);
@@ -18,6 +39,7 @@ export default function SettingsPage() {
   const [headerText, setHeaderText] = useState('COFFEE HOUSE');
   const [footerText, setFooterText] = useState('Thank you for your visit!');
   const { toast } = useToast();
+  const { theme, setTheme, availableThemes } = useTheme();
 
   useEffect(() => {
     const savedLogo = localStorage.getItem('cafe-logo');
@@ -124,6 +146,15 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+                 <div className="space-y-2">
+                  <Label>Theme</Label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {availableThemes.map((t) => (
+                        <ThemeCard key={t.name} theme={t} currentTheme={theme} onSelect={setTheme} />
+                    ))}
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                     <Label htmlFor="logo-upload">Upload Logo</Label>
                     <Input id="logo-upload" type="file" className="max-w-xs" onChange={handleFileChange} accept="image/*"/>
