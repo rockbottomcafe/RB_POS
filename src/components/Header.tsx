@@ -98,7 +98,7 @@ const HeaderClientContent = () => {
             <nav className='hidden lg:flex items-center gap-2'>
                 {navItems.map(item => (
                     <Button key={item.label} asChild variant="ghost" className={cn(
-                        "hover:text-primary text-base font-bold",
+                        "hover:text-primary text-base font-semibold px-3 py-2",
                         pathname.startsWith(item.href) && item.href !== '#' && 'text-primary'
                         )}>
                         <Link href={item.href}>
