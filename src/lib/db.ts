@@ -45,6 +45,7 @@ function initializeDb(): Database.Database {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       duration_seconds INTEGER,
       discount REAL DEFAULT 0,
+      payment_method TEXT,
       FOREIGN KEY (table_id) REFERENCES floor_tables(id)
     );
 
@@ -56,6 +57,15 @@ function initializeDb(): Database.Database {
       price REAL NOT NULL,
       FOREIGN KEY (order_id) REFERENCES orders(id),
       FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS payments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER,
+      method TEXT NOT NULL,
+      amount REAL NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (order_id) REFERENCES orders(id)
     );
   `);
   
@@ -102,7 +112,18 @@ function initializeDb(): Database.Database {
         db.exec("ALTER TABLE orders ADD COLUMN discount REAL DEFAULT 0");
     }
   } catch (error) {
-    console.error("Failed to check or migrate 'orders' table:", error);
+    console.error("Failed to check or migrate 'orders' table for discount:", error);
+  }
+
+  // Migration: Add payment_method column to orders if it doesn't exist
+  try {
+    const tableInfo = db.prepare("PRAGMA table_info(orders)").all();
+    const hasPaymentMethodColumn = tableInfo.some((col: any) => col.name === 'payment_method');
+    if (!hasPaymentMethodColumn) {
+        db.exec("ALTER TABLE orders ADD COLUMN payment_method TEXT");
+    }
+  } catch (error) {
+    console.error("Failed to check or migrate 'orders' table for payment_method:", error);
   }
   
   console.log('Database initialized successfully.');

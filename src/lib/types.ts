@@ -29,6 +29,7 @@ export interface Order {
   created_at: string;
   duration_seconds: number | null;
   discount: number | null;
+  payment_method: string | null;
 }
 
 export interface OrderItem {

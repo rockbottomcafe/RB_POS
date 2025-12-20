@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useMemo } from 'react';
 import type { OrderHistoryItem } from '@/lib/types';
@@ -29,6 +30,12 @@ import { useToast } from '@/hooks/use-toast';
 import { deleteOrder } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+  } from "@/components/ui/tooltip"
 
 export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryItem[] }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -39,7 +46,8 @@ export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryIt
     return initialOrders.filter(
       (order) =>
         order.id.toString().includes(searchTerm) ||
-        order.tableName.toLowerCase().includes(searchTerm.toLowerCase())
+        order.tableName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (order.payment_method && order.payment_method.toLowerCase().includes(searchTerm.toLowerCase()))
     );
   }, [initialOrders, searchTerm]);
 
@@ -101,11 +109,30 @@ export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryIt
     }
   };
 
+  const formatPaymentMethod = (method: string | null) => {
+    if (!method) return 'N/A';
+    if (method.includes(',')) {
+        return (
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger>
+                        <Badge variant="outline">Split</Badge>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{method.replace(/,/g, '\n')}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        )
+    }
+    return <Badge variant="outline">{method.split(':')[0]}</Badge>;
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex justify-between">
         <Input
-          placeholder="Search by Order ID or Table..."
+          placeholder="Search by Order ID, Table, or Payment Method..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className="max-w-sm"
@@ -119,6 +146,7 @@ export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryIt
               <TableHead>Table</TableHead>
               <TableHead>Total</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Payment</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -132,12 +160,15 @@ export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryIt
                 <TableCell>
                   <Badge variant={getStatusVariant(order.status)}>{order.status}</Badge>
                 </TableCell>
+                 <TableCell>
+                    {formatPaymentMethod(order.payment_method)}
+                </TableCell>
                 <TableCell>{new Date(order.created_at).toLocaleString()}</TableCell>
                 <TableCell className="text-right space-x-2">
                   <Button variant="ghost" size="icon" onClick={() => handleReprint(order.id)}>
                     <Printer className="h-4 w-4" />
                   </Button>
-                  <Button asChild variant="ghost" size="icon">
+                  <Button asChild variant="ghost" size="icon" disabled={order.status === 'paid'}>
                     <Link href={`/pos/${order.table_id}`}>
                       <Edit className="h-4 w-4" />
                     </Link>

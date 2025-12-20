@@ -23,13 +23,13 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import type { TableStatus } from '@/lib/types';
 import { Trash2 } from 'lucide-react';
+import { PaymentDialog } from './PaymentDialog';
 
 
 const formatDuration = (seconds: number) => {
@@ -99,6 +99,7 @@ export function OrderSidebar({
   onDiscountChange,
 }: OrderSidebarProps) {
   const [isPending, startTransition] = useTransition();
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -179,75 +180,68 @@ export function OrderSidebar({
     });
   };
 
-  const handleFinalizeBill = () => {
-    if (!orderId) return;
-    startTransition(async () => {
-      await finalizeBill(orderId, tableId);
-      toast({
-        title: 'Success',
-        description: 'Bill finalized and table is now vacant.',
-      });
-      router.push('/floor-plan');
-    });
-  };
-
   return (
+    <>
     <Card className="sticky top-24 h-[calc(100vh-12rem)] flex flex-col">
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
-      <ScrollArea className="flex-grow">
-        <CardContent>
-          {orderItems.length === 0 ? (
-            <p className="text-muted-foreground text-center">No items in order.</p>
-          ) : (
-            <div className="space-y-4">
-              {orderItems.map((item) => (
-                <div key={item.id} className="flex justify-between items-start">
-                  <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      ₹{item.price.toFixed(2)}
-                    </p>
+
+      <div className="flex-grow overflow-hidden">
+        <ScrollArea className="h-full">
+          <CardContent>
+            {orderItems.length === 0 ? (
+              <p className="text-muted-foreground text-center">No items in order.</p>
+            ) : (
+              <div className="space-y-4">
+                {orderItems.map((item) => (
+                  <div key={item.id} className="flex justify-between items-start">
+                    <div>
+                      <p className="font-medium">{item.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        ₹{item.price.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                      >
+                        -
+                      </Button>
+                      <Input
+                        type="number"
+                        value={item.quantity}
+                        onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
+                        className="w-16 h-8 text-center"
+                      />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                      >
+                        +
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive"
+                        onClick={() => onRemoveItem(item.id)}
+                      >
+                          <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                    >
-                      -
-                    </Button>
-                    <Input
-                      type="number"
-                      value={item.quantity}
-                      onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                      className="w-16 h-8 text-center"
-                    />
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                    >
-                      +
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => onRemoveItem(item.id)}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </ScrollArea>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </ScrollArea>
+      </div>
+
       <CardFooter className="flex-shrink-0 flex flex-col gap-4 pt-4 border-t">
         <div className="w-full space-y-2">
             <div className="flex justify-between">
@@ -293,11 +287,11 @@ export function OrderSidebar({
               </Button>
               <Button
                 className="w-full"
-                onClick={handleFinalizeBill}
+                onClick={() => setIsPaymentDialogOpen(true)}
                 disabled={isPending || !orderId}
                 variant="default"
               >
-                Finalize & Pay
+                Settle Payment
               </Button>
             </div>
             <AlertDialog>
@@ -328,5 +322,15 @@ export function OrderSidebar({
         </div>
       </CardFooter>
     </Card>
+    {orderId && (
+        <PaymentDialog
+            isOpen={isPaymentDialogOpen}
+            onOpenChange={setIsPaymentDialogOpen}
+            orderId={orderId}
+            tableId={tableId}
+            totalAmount={total}
+        />
+    )}
+    </>
   );
 }

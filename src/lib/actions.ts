@@ -256,20 +256,40 @@ export async function clearOrderAndResetTable(tableId: number, orderId: number) 
 }
 
 
-export async function finalizeBill(orderId: number, tableId: number) {
-    const table = db.prepare('SELECT occupied_at FROM floor_tables WHERE id = ?').get(tableId) as { occupied_at: string | null };
-    let durationSeconds = null;
+export async function finalizeBill(
+    orderId: number, 
+    tableId: number,
+    payments: { method: string; amount: number }[]
+) {
+    const transaction = db.transaction(() => {
+        const table = db.prepare('SELECT occupied_at FROM floor_tables WHERE id = ?').get(tableId) as { occupied_at: string | null };
+        let durationSeconds = null;
 
-    if (table?.occupied_at) {
-        const occupiedTime = new Date(table.occupied_at.endsWith('Z') ? table.occupied_at : table.occupied_at + 'Z').getTime();
-        const now = new Date().getTime();
-        durationSeconds = Math.floor((now - occupiedTime) / 1000);
-    }
+        if (table?.occupied_at) {
+            const occupiedTime = new Date(table.occupied_at.endsWith('Z') ? table.occupied_at : table.occupied_at + 'Z').getTime();
+            const now = new Date().getTime();
+            durationSeconds = Math.floor((now - occupiedTime) / 1000);
+        }
+        
+        const paymentMethods = payments.map(p => p.method).join(', ');
 
-    db.prepare("UPDATE orders SET status = 'paid', duration_seconds = ? WHERE id = ?").run(durationSeconds, orderId);
+        db.prepare("UPDATE orders SET status = 'paid', duration_seconds = ?, payment_method = ? WHERE id = ?")
+          .run(durationSeconds, paymentMethods, orderId);
+        
+        const insertPayment = db.prepare('INSERT INTO payments (order_id, method, amount) VALUES (?, ?, ?)');
+        for (const payment of payments) {
+            insertPayment.run(orderId, payment.method, payment.amount);
+        }
+    });
+
+    transaction();
     await updateTableStatus(tableId, 'Vacant');
+
     revalidatePath(`/pos/${tableId}`);
     revalidatePath('/floor-plan');
+    revalidatePath('/history');
+    revalidatePath('/dashboard');
+    revalidatePath('/reports');
 }
 
 export async function markAsBilled(orderId: number, tableId: number) {
@@ -292,6 +312,11 @@ export async function getDashboardStats() {
     const activeTables = db.prepare("SELECT COUNT(*) as count FROM floor_tables WHERE status != 'Vacant'").get() as { count: number };
     const liveOrders = db.prepare("SELECT COUNT(*) as count FROM orders WHERE status = 'open' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { count: number };
     const totalDiscount = db.prepare("SELECT SUM(discount) as total FROM orders WHERE status = 'paid' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    
+    const upiSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'UPI' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const cashSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'Cash' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+    const cardSales = db.prepare("SELECT SUM(amount) as total FROM payments WHERE method = 'Card' AND created_at BETWEEN ? AND ?").get(startDate, endDate) as { total: number };
+
 
     return {
         totalSales: totalSales?.total || 0,
@@ -300,23 +325,30 @@ export async function getDashboardStats() {
         activeTables: activeTables?.count || 0,
         liveOrders: liveOrders?.count || 0,
         totalDiscount: totalDiscount?.total || 0,
+        upiSales: upiSales?.total || 0,
+        cashSales: cashSales?.total || 0,
+        cardSales: cardSales?.total || 0,
     };
 }
 
 // Order History Actions
 export async function getOrderHistory(): Promise<OrderHistoryItem[]> {
-    return db.prepare(`
-        SELECT o.*, t.name as tableName 
+    const query = `
+        SELECT o.*, t.name as tableName, GROUP_CONCAT(p.method || ': ' || p.amount) as payment_method
         FROM orders o
         JOIN floor_tables t ON o.table_id = t.id
+        LEFT JOIN payments p ON o.id = p.order_id
         WHERE o.status IN ('paid', 'cancelled', 'billed')
+        GROUP BY o.id
         ORDER BY o.created_at DESC
-    `).all() as OrderHistoryItem[];
+    `;
+    return db.prepare(query).all() as OrderHistoryItem[];
 }
 
 export async function deleteOrder(orderId: number): Promise<void> {
-    // We need to run this in a transaction to ensure both deletes succeed or fail together.
+    // We need to run this in a transaction to ensure all deletes succeed or fail together.
     const transaction = db.transaction((id) => {
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(id);
       db.prepare('DELETE FROM order_items WHERE order_id = ?').run(id);
       db.prepare('DELETE FROM orders WHERE id = ?').run(id);
     });

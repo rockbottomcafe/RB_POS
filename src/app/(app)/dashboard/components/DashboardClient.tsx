@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,9 @@ type DashboardClientProps = {
     activeTables: number;
     liveOrders: number;
     totalDiscount: number;
+    upiSales: number;
+    cashSales: number;
+    cardSales: number;
   };
   mostOrderItems: { name: string; qty: number }[];
 };
@@ -31,9 +35,9 @@ export function DashboardClient({ stats, mostOrderItems }: DashboardClientProps)
     { title: 'Total Sales', value: `₹${stats.totalSales.toFixed(2)}` },
     { title: 'Total Invoice', value: stats.totalInvoices },
     { title: 'Dine In Sales', value: `₹${stats.dineInSales.toFixed(2)}` },
-    { title: 'UPI Payment Sales', value: `₹0.00` },
-    { title: 'Cash Payment Sales', value: `₹${stats.totalSales.toFixed(2)}` },
-    { title: 'Card Payment Sales', value: `₹0.00` },
+    { title: 'UPI Payment Sales', value: `₹${stats.upiSales.toFixed(2)}` },
+    { title: 'Cash Payment Sales', value: `₹${stats.cashSales.toFixed(2)}` },
+    { title: 'Card Payment Sales', value: `₹${stats.cardSales.toFixed(2)}` },
     { title: 'Active Table', value: stats.activeTables },
     { title: 'Total Given Discount', value: `₹${stats.totalDiscount.toFixed(2)}` },
     { title: 'Live Total No. of Orders', value: stats.liveOrders },
