@@ -75,22 +75,22 @@ const HeaderClientContent = () => {
 
     return (
         <>
-            <div className='hidden sm:block'>
+            <div className='block'>
                 <Logo />
             </div>
             <div className="flex-1" />
-            <nav className='flex items-center gap-4'>
+            <nav className='hidden sm:flex items-center gap-4'>
                 <Button asChild variant="ghost" className="hover:text-primary text-base font-normal"><Link href="/management">Management</Link></Button>
                 <Button asChild variant="ghost" className='text-foreground hover:text-primary text-base font-normal'><Link href="/settings">Settings</Link></Button>
             </nav>
-             <div className="h-8 border-l border-gray-300 mx-4"></div>
-            <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+             <div className="hidden sm:block h-8 border-l border-gray-300 mx-4"></div>
+            <div className='hidden sm:flex items-center gap-2 text-sm text-muted-foreground'>
                 <div>
                     <div>Call For Support</div>
                     <div className='font-bold text-foreground'>+91 8490900456</div>
                 </div>
             </div>
-            <div className="flex items-center gap-2 md:gap-2 lg:gap-4 ml-4">
+            <div className="flex items-center gap-2 md:gap-2 lg:gap-4 ml-auto sm:ml-4">
                 <Button variant="outline" size="icon">
                 <Bell className="h-5 w-5" />
                 <span className="sr-only">Toggle notifications</span>
@@ -107,7 +107,7 @@ const HeaderClientContent = () => {
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center gap-4 border-b bg-card px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-20 items-center gap-4 border-b bg-card px-4 sm:px-6 w-full">
         <HeaderClientContent />
     </header>
   );
