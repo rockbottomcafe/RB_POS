@@ -196,56 +196,58 @@ export function OrderSidebar({
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 overflow-y-auto p-6">
-        {orderItems.length === 0 ? (
-          <p className="text-muted-foreground text-center h-full flex items-center justify-center">No items in order.</p>
-        ) : (
-          <div className="space-y-4">
-            {orderItems.map((item) => (
-              <div key={item.id} className="flex justify-between items-start">
-                <div>
-                  <p className="font-medium">{item.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    ₹{item.price.toFixed(2)}
-                  </p>
+      <ScrollArea className="flex-grow">
+        <CardContent>
+          {orderItems.length === 0 ? (
+            <p className="text-muted-foreground text-center">No items in order.</p>
+          ) : (
+            <div className="space-y-4">
+              {orderItems.map((item) => (
+                <div key={item.id} className="flex justify-between items-start">
+                  <div>
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      ₹{item.price.toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                    >
+                      -
+                    </Button>
+                    <Input
+                      type="number"
+                      value={item.quantity}
+                      onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
+                      className="w-16 h-8 text-center"
+                    />
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                    >
+                      +
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-destructive"
+                      onClick={() => onRemoveItem(item.id)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                  >
-                    -
-                  </Button>
-                  <Input
-                    type="number"
-                    value={item.quantity}
-                    onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                    className="w-16 h-8 text-center"
-                  />
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-8 w-8"
-                    onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                  >
-                    +
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8 text-destructive"
-                    onClick={() => onRemoveItem(item.id)}
-                  >
-                      <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </ScrollArea>
       <CardFooter className="flex-shrink-0 flex flex-col gap-4 pt-4 border-t">
         <div className="w-full space-y-2">
             <div className="flex justify-between">
