@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import type { TableStatus } from '@/lib/types';
+import type { TableStatus, MenuItem } from '@/lib/types';
 import { Trash2 } from 'lucide-react';
 import { PaymentDialog } from './PaymentDialog';
 
@@ -79,12 +79,14 @@ type OrderSidebarProps = {
   onUpdateQuantity: (itemId: number, quantity: number) => void;
   onRemoveItem: (itemId: number) => void;
   onClearOrder: () => void;
+  onAddItem: (item: MenuItem, quantity: number, price?: number) => void;
   tableId: number;
   tableStatus: TableStatus;
   tableOccupiedAt: string | null;
   orderId?: number;
   discount: number;
   onDiscountChange: (discount: number) => void;
+  menuItems: MenuItem[];
 };
 
 export function OrderSidebar({
@@ -92,12 +94,14 @@ export function OrderSidebar({
   onUpdateQuantity,
   onRemoveItem,
   onClearOrder,
+  onAddItem,
   tableId,
   tableStatus,
   tableOccupiedAt,
   orderId,
   discount,
   onDiscountChange,
+  menuItems,
 }: OrderSidebarProps) {
   const [isPending, startTransition] = useTransition();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
@@ -181,6 +185,35 @@ export function OrderSidebar({
     });
   };
 
+  const handleAddMiscCharge = () => {
+    if (!tableOccupiedAt) {
+      toast({
+        title: 'Cannot Add Charge',
+        description: 'The table is not occupied yet.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const miscItem = menuItems.find(item => item.name === 'MISC');
+    if (!miscItem) {
+        toast({
+            title: 'Error',
+            description: 'MISC item not found in menu.',
+            variant: 'destructive',
+        });
+        return;
+    }
+
+    const occupiedTime = new Date(tableOccupiedAt.endsWith('Z') ? tableOccupiedAt : tableOccupiedAt + 'Z').getTime();
+    const now = new Date().getTime();
+    const diffInSeconds = Math.max(0, Math.floor((now - occupiedTime) / 1000));
+    const durationInMinutes = Math.round(diffInSeconds / 60);
+    const miscPrice = 2.5 * durationInMinutes;
+
+    onAddItem(miscItem, 1, miscPrice);
+  };
+
+
   return (
     <>
     <Card className="sticky top-24 h-[calc(100vh-12rem)] flex flex-col">
@@ -188,91 +221,97 @@ export function OrderSidebar({
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
       
-      <div className="flex-grow flex flex-col overflow-hidden">
-        <ScrollArea className="flex-grow">
-          <CardContent className="space-y-4">
+      <ScrollArea className="flex-grow overflow-y-auto">
+        <CardContent className="space-y-4">
             {orderItems.length === 0 ? (
-              <p className="text-muted-foreground text-center">No items in order.</p>
+            <p className="text-muted-foreground text-center">No items in order.</p>
             ) : (
                 orderItems.map((item) => (
-                  <div key={item.id} className="flex justify-between items-start gap-2">
+                    <div key={item.id} className="flex justify-between items-start gap-2">
                     <div className='flex-grow'>
-                      <p className="font-medium leading-tight">{item.name}</p>
-                      <p className="text-sm text-muted-foreground">
+                        <p className="font-medium leading-tight">{item.name}</p>
+                        <p className="text-sm text-muted-foreground">
                         ₹{item.price.toFixed(2)}
-                      </p>
+                        </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button
+                        <Button
                         variant="outline"
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                      >
+                        disabled={item.name === 'MISC'}
+                        >
                         -
-                      </Button>
-                      <Input
+                        </Button>
+                        <Input
                         type="number"
                         value={item.quantity}
                         onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
                         className="w-12 h-7 text-center px-1"
-                      />
-                      <Button
+                        readOnly={item.name === 'MISC'}
+                        />
+                        <Button
                         variant="outline"
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                      >
+                        disabled={item.name === 'MISC'}
+                        >
                         +
-                      </Button>
-                      <Button
+                        </Button>
+                        <Button
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-destructive"
                         onClick={() => onRemoveItem(item.id)}
-                      >
-                          <Trash2 className="h-4 w-4" />
-                      </Button>
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
                     </div>
-                  </div>
+                    </div>
                 ))
             )}
-          </CardContent>
-        </ScrollArea>
+        </CardContent>
+      </ScrollArea>
         
-        <div className="flex-shrink-0 px-6 pb-2">
-            <div className="w-full space-y-2">
-                <div className="flex justify-between">
-                    <span>Subtotal</span>
-                    <span>₹{subtotal.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                    <Label htmlFor="discount">Discount</Label>
-                    <Input
-                    id="discount"
-                    type="number"
-                    value={discount}
-                    onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
-                    className="w-24 h-8"
-                    placeholder="0.00"
-                    />
-                </div>
-                <Separator className="my-2" />
-                <div className="flex justify-between font-bold text-lg">
-                    <span>Total</span>
-                    <span>₹{total.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-muted-foreground">
-                    <span>Duration</span>
-                    <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
-                </div>
-            </div>
-        </div>
-      </div>
-
-
       <CardFooter className="flex-shrink-0 flex flex-col gap-2 pt-4 border-t">
-        <div className="w-full flex flex-col gap-2">
+        <div className="w-full space-y-2">
+            <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span>₹{subtotal.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between items-center">
+                <Label htmlFor="discount">Discount</Label>
+                <Input
+                id="discount"
+                type="number"
+                value={discount}
+                onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
+                className="w-24 h-8"
+                placeholder="0.00"
+                />
+            </div>
+            <Separator className="my-2" />
+            <div className="flex justify-between font-bold text-lg">
+                <span>Total</span>
+                <span>₹{total.toFixed(2)}</span>
+            </div>
+            <div className="flex justify-between text-muted-foreground">
+                <span>Duration</span>
+                <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
+            </div>
+            <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={handleAddMiscCharge}
+                disabled={tableStatus === 'Vacant'}
+            >
+                Add MISC Charges
+            </Button>
+        </div>
+        <div className="w-full flex flex-col gap-2 pt-2 mt-2 border-t">
             <Button
               className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
               onClick={handlePlaceOrder}

@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useMemo, useTransition } from 'react';
 import type { MenuItem as MenuItemType, Table, Order, OrderItem } from '@/lib/types';
@@ -57,25 +58,36 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
     return menuItems.filter(item => {
       const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
       const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase());
-      return matchesCategory && matchesSearch;
+      // Exclude MISC item from the main menu list
+      return matchesCategory && matchesSearch && item.name !== 'MISC';
     });
   }, [menuItems, selectedCategory, searchTerm]);
 
-  const addToOrder = (item: MenuItemType) => {
+  const addToOrder = (item: MenuItemType, quantity: number = 1, price?: number) => {
     setCurrentOrder(prevOrder => {
       const existingItem = prevOrder.find(orderItem => orderItem.id === item.id);
       if (existingItem) {
+         // If a price is provided (for MISC item), update it. Otherwise, increment quantity.
+        if (price !== undefined) {
+          return prevOrder.map(orderItem =>
+            orderItem.id === item.id ? { ...orderItem, price: price, quantity: quantity } : orderItem
+          );
+        }
         return prevOrder.map(orderItem =>
-          orderItem.id === item.id ? { ...orderItem, quantity: orderItem.quantity + 1 } : orderItem
+          orderItem.id === item.id ? { ...orderItem, quantity: orderItem.quantity + quantity } : orderItem
         );
       }
-      return [...prevOrder, { ...item, quantity: 1 }];
+      return [...prevOrder, { ...item, quantity: 1, price: price ?? item.price }];
     });
   };
 
   const updateQuantity = (itemId: number, quantity: number) => {
     // We don't want the quantity to go below 0
     const newQuantity = Math.max(0, quantity);
+    if (newQuantity === 0) {
+        removeItemFromOrder(itemId);
+        return;
+    }
     
     setCurrentOrder(prevOrder =>
       prevOrder.map(item => (item.id === itemId ? { ...item, quantity: newQuantity } : item))
@@ -143,7 +155,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
         <ScrollArea className="h-[calc(100vh-250px)]">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {filteredMenuItems.map(item => (
-              <MenuItem key={item.id} item={item} onAddToOrder={addToOrder} />
+              <MenuItem key={item.id} item={item} onAddToOrder={() => addToOrder(item)} />
             ))}
           </div>
         </ScrollArea>
@@ -154,12 +166,14 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
           onUpdateQuantity={updateQuantity}
           onClearOrder={handleClearOrder}
           onRemoveItem={removeItemFromOrder}
+          onAddItem={addToOrder}
           tableId={table.id}
           tableStatus={table.status}
           tableOccupiedAt={table.occupied_at}
           orderId={initialOrder?.id}
           discount={discount}
           onDiscountChange={setDiscount}
+          menuItems={menuItems}
         />
       </div>
     </div>

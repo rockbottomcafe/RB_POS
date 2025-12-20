@@ -101,6 +101,7 @@ function initializeDb(): Database.Database {
         { name: 'Chicken 65', category: 'Starters', price: 9.50, foodType: 'non-veg' },
         { name: 'Butter Chicken', category: 'Main Course', price: 12.00, foodType: 'non-veg' },
         { name: 'Palak Paneer', category: 'Main Course', price: 10.00, foodType: 'veg' },
+        { name: 'MISC', category: 'Charges', price: 0, foodType: 'veg' },
     ]);
   }
   
