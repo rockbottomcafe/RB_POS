@@ -93,6 +93,13 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
       prevOrder.map(item => (item.id === itemId ? { ...item, quantity: newQuantity } : item))
     );
   };
+
+  const updatePrice = (itemId: number, price: number) => {
+    const newPrice = Math.max(0, price);
+    setCurrentOrder(prevOrder =>
+      prevOrder.map(item => (item.id === itemId ? { ...item, price: newPrice } : item))
+    );
+  };
   
   const removeItemFromOrder = (itemId: number) => {
       setCurrentOrder(prevOrder => prevOrder.filter(item => item.id !== itemId));
@@ -119,8 +126,8 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-      <div className="lg:col-span-3">
+    <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
+      <div className="xl:col-span-3">
         <div className="flex justify-between items-center">
             <h1 className="text-3xl font-bold font-headline">Table: {table.name}</h1>
             <Button asChild variant="default">
@@ -164,6 +171,7 @@ export function PosClient({ menuItems, table, initialOrder, initialOrderItems }:
         <OrderSidebar
           orderItems={currentOrder}
           onUpdateQuantity={updateQuantity}
+          onUpdatePrice={updatePrice}
           onClearOrder={handleClearOrder}
           onRemoveItem={removeItemFromOrder}
           onAddItem={addToOrder}

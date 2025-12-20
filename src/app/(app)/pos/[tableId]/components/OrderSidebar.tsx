@@ -77,6 +77,7 @@ type OrderItem = {
 type OrderSidebarProps = {
   orderItems: OrderItem[];
   onUpdateQuantity: (itemId: number, quantity: number) => void;
+  onUpdatePrice: (itemId: number, price: number) => void;
   onRemoveItem: (itemId: number) => void;
   onClearOrder: () => void;
   onAddItem: (item: MenuItem, quantity: number, price?: number) => void;
@@ -92,6 +93,7 @@ type OrderSidebarProps = {
 export function OrderSidebar({
   orderItems,
   onUpdateQuantity,
+  onUpdatePrice,
   onRemoveItem,
   onClearOrder,
   onAddItem,
@@ -228,47 +230,54 @@ export function OrderSidebar({
             ) : (
                 orderItems.map((item) => (
                     <div key={item.id} className="flex justify-between items-start gap-2">
-                    <div className='flex-grow'>
-                        <p className="font-medium leading-tight">{item.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                        ₹{item.price.toFixed(2)}
-                        </p>
-                    </div>
-                    <div className="flex items-center gap-1">
-                        <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                        disabled={item.name === 'MISC'}
-                        >
-                        -
-                        </Button>
-                        <Input
-                        type="number"
-                        value={item.quantity}
-                        onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                        className="w-12 h-7 text-center px-1"
-                        readOnly={item.name === 'MISC'}
-                        />
-                        <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                        disabled={item.name === 'MISC'}
-                        >
-                        +
-                        </Button>
-                        <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-destructive"
-                        onClick={() => onRemoveItem(item.id)}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </div>
+                      <div className='flex-grow'>
+                          <p className="font-medium leading-tight">{item.name}</p>
+                           <div className="flex items-center gap-1">
+                            <span className="text-sm text-muted-foreground">₹</span>
+                            <Input
+                                type="number"
+                                value={item.price.toFixed(2)}
+                                onChange={(e) => onUpdatePrice(item.id, parseFloat(e.target.value) || 0)}
+                                className="w-20 h-7 text-sm px-1"
+                                disabled={item.name === 'MISC'}
+                            />
+                           </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                          <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                          disabled={item.name === 'MISC'}
+                          >
+                          -
+                          </Button>
+                          <Input
+                          type="number"
+                          value={item.quantity}
+                          onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
+                          className="w-12 h-7 text-center px-1"
+                          readOnly={item.name === 'MISC'}
+                          />
+                          <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-7 w-7"
+                          onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                          disabled={item.name === 'MISC'}
+                          >
+                          +
+                          </Button>
+                          <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-destructive"
+                          onClick={() => onRemoveItem(item.id)}
+                          >
+                              <Trash2 className="h-4 w-4" />
+                          </Button>
+                      </div>
                     </div>
                 ))
             )}
