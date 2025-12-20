@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Edit, Printer, Trash2 } from 'lucide-react';
+import { Eye, Printer, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -165,13 +165,13 @@ export function HistoryClient({ initialOrders }: { initialOrders: OrderHistoryIt
                 </TableCell>
                 <TableCell>{new Date(order.created_at).toLocaleString()}</TableCell>
                 <TableCell className="text-right space-x-2">
+                  <Button asChild variant="ghost" size="icon">
+                    <Link href={`/print/${order.id}`} target="_blank">
+                      <Eye className="h-4 w-4" />
+                    </Link>
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => handleReprint(order.id)}>
                     <Printer className="h-4 w-4" />
-                  </Button>
-                  <Button asChild variant="ghost" size="icon" disabled={order.status === 'paid'}>
-                    <Link href={`/pos/${order.table_id}`}>
-                      <Edit className="h-4 w-4" />
-                    </Link>
                   </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
