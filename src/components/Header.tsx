@@ -58,8 +58,8 @@ const Logo = () => {
                 <DefaultLogo />
             )}
             <div>
-                <h1 className="text-xl font-extrabold text-foreground">Cafe Rock Bottom</h1>
-                <p className='text-sm font-semibold text-primary tracking-wider'>COFFEE HOUSE</p>
+                <h1 className="text-lg font-bold text-foreground">Cafe Rock Bottom</h1>
+                <p className='text-xs font-semibold text-primary tracking-wider'>COFFEE HOUSE</p>
             </div>
         </Link>
     );
@@ -80,17 +80,17 @@ const HeaderClientContent = () => {
             </div>
             <div className="flex-1" />
             <nav className='flex items-center gap-4'>
-                <Button asChild variant="ghost" className="hover:text-primary text-lg"><Link href="/management">Management</Link></Button>
-                <Button asChild variant="ghost" className='text-foreground hover:text-primary text-lg'><Link href="/settings">Settings</Link></Button>
+                <Button asChild variant="ghost" className="hover:text-primary text-base font-normal"><Link href="/management">Management</Link></Button>
+                <Button asChild variant="ghost" className='text-foreground hover:text-primary text-base font-normal'><Link href="/settings">Settings</Link></Button>
             </nav>
+             <div className="h-8 border-l border-gray-300 mx-4"></div>
             <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-                <div className="w-4 h-4 text-primary" />
                 <div>
                     <div>Call For Support</div>
                     <div className='font-bold text-foreground'>+91 8490900456</div>
                 </div>
             </div>
-            <div className="flex items-center gap-4 md:gap-2 lg:gap-4">
+            <div className="flex items-center gap-2 md:gap-2 lg:gap-4 ml-4">
                 <Button variant="outline" size="icon">
                 <Bell className="h-5 w-5" />
                 <span className="sr-only">Toggle notifications</span>
