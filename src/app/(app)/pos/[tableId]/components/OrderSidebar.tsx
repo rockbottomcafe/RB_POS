@@ -311,9 +311,8 @@ export function OrderSidebar({
                 <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
             </div>
             <Button
-                variant="outline"
                 size="sm"
-                className="w-full"
+                className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
                 onClick={handleAddMiscCharge}
                 disabled={tableStatus === 'Vacant'}
             >
