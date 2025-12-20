@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { finalizeBill, markAsBilled, modifyOrder } from '@/lib/actions';
+import { markAsBilled, modifyOrder } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -23,6 +23,7 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
@@ -186,27 +187,26 @@ export function OrderSidebar({
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
-
-      <div className="flex-grow overflow-hidden">
-        <ScrollArea className="h-full">
-          <CardContent>
+      
+      <div className="flex-grow flex flex-col overflow-hidden">
+        <ScrollArea className="flex-grow">
+          <CardContent className="space-y-4">
             {orderItems.length === 0 ? (
               <p className="text-muted-foreground text-center">No items in order.</p>
             ) : (
-              <div className="space-y-4">
-                {orderItems.map((item) => (
-                  <div key={item.id} className="flex justify-between items-start">
-                    <div>
-                      <p className="font-medium">{item.name}</p>
+                orderItems.map((item) => (
+                  <div key={item.id} className="flex justify-between items-start gap-2">
+                    <div className='flex-grow'>
+                      <p className="font-medium leading-tight">{item.name}</p>
                       <p className="text-sm text-muted-foreground">
                         ₹{item.price.toFixed(2)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-7 w-7"
                         onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
                       >
                         -
@@ -215,12 +215,12 @@ export function OrderSidebar({
                         type="number"
                         value={item.quantity}
                         onChange={(e) => onUpdateQuantity(item.id, parseInt(e.target.value) || 0)}
-                        className="w-16 h-8 text-center"
+                        className="w-12 h-7 text-center px-1"
                       />
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-7 w-7"
                         onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
                       >
                         +
@@ -228,47 +228,50 @@ export function OrderSidebar({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructive"
+                        className="h-7 w-7 text-destructive"
                         onClick={() => onRemoveItem(item.id)}
                       >
                           <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
-                ))}
-              </div>
+                ))
             )}
           </CardContent>
         </ScrollArea>
-      </div>
-
-      <CardFooter className="flex-shrink-0 flex flex-col gap-4 pt-4 border-t">
-        <div className="w-full space-y-2">
-            <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>₹{subtotal.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between items-center">
-                <Label htmlFor="discount">Discount</Label>
-                <Input
-                id="discount"
-                type="number"
-                value={discount}
-                onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
-                className="w-24 h-8"
-                placeholder="0.00"
-                />
-            </div>
-            <Separator className="my-2" />
-            <div className="flex justify-between font-bold text-lg">
-                <span>Total</span>
-                <span>₹{total.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between text-muted-foreground">
-                <span>Duration</span>
-                <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
+        
+        <div className="flex-shrink-0 px-6 pb-2">
+            <div className="w-full space-y-2">
+                <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span>₹{subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                    <Label htmlFor="discount">Discount</Label>
+                    <Input
+                    id="discount"
+                    type="number"
+                    value={discount}
+                    onChange={(e) => onDiscountChange(parseFloat(e.target.value) || 0)}
+                    className="w-24 h-8"
+                    placeholder="0.00"
+                    />
+                </div>
+                <Separator className="my-2" />
+                <div className="flex justify-between font-bold text-lg">
+                    <span>Total</span>
+                    <span>₹{total.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                    <span>Duration</span>
+                    <OrderTimer occupiedAt={(tableStatus === 'Occupied' || tableStatus === 'Billed') ? tableOccupiedAt : null} />
+                </div>
             </div>
         </div>
+      </div>
+
+
+      <CardFooter className="flex-shrink-0 flex flex-col gap-2 pt-4 border-t">
         <div className="w-full flex flex-col gap-2">
             <Button
               className="w-full bg-yellow-400 text-yellow-900 hover:bg-yellow-500"
