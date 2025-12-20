@@ -221,7 +221,7 @@ export function OrderSidebar({
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
       
-      <ScrollArea className="flex-grow overflow-y-auto">
+      <ScrollArea className="flex-grow">
         <CardContent className="space-y-4">
             {orderItems.length === 0 ? (
             <p className="text-muted-foreground text-center">No items in order.</p>
@@ -275,7 +275,7 @@ export function OrderSidebar({
         </CardContent>
       </ScrollArea>
         
-      <CardFooter className="flex-shrink-0 flex flex-col gap-2 pt-4 border-t">
+      <CardFooter className="mt-auto flex-shrink-0 flex flex-col gap-2 pt-4 border-t">
         <div className="w-full space-y-2">
             <div className="flex justify-between">
                 <span>Subtotal</span>
