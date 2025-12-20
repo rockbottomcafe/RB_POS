@@ -218,7 +218,7 @@ export function OrderSidebar({
 
   return (
     <>
-    <Card className="sticky top-24 h-[calc(100vh-12rem)] flex flex-col">
+    <Card className="sticky top-24 h-[calc(100vh-7rem)] flex flex-col">
       <CardHeader>
         <CardTitle className="font-headline">Current Order</CardTitle>
       </CardHeader>
