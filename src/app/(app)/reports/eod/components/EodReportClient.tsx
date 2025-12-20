@@ -78,7 +78,7 @@ export function EodReportClient({ initialReportData }: { initialReportData: EodR
       </div>
 
       {isPending ? <p>Loading report...</p> : (
-        <Card>
+        <Card className="relative z-10">
             <CardHeader>
                 <CardTitle>Report for {format(new Date(reportData.date), 'PPP')}</CardTitle>
             </CardHeader>
