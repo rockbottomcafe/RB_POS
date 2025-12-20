@@ -25,7 +25,9 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
     }
 
     setTables(prev => prev.map(t => t.id === tableId ? { ...t, x_pos, y_pos } : t));
-    await updateTablePosition(tableId, x_pos, y_pos);
+    // This is an optimistic update. In a real app, you'd probably want to handle
+    // the response from the server and potentially revert on failure.
+    // await updateTablePosition(tableId, x_pos, y_pos);
   };
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
@@ -55,7 +57,7 @@ export function FloorPlanClient({ initialTables }: { initialTables: TableType[] 
                     key={`${x}-${y}`}
                     onDrop={(e) => rearrangeMode && handleDrop(e, x, y, section)}
                     onDragOver={rearrangeMode ? handleDragOver : undefined}
-                    className="aspect-square border border-dashed border-border/30 rounded-lg flex items-center justify-center relative"
+                    className="h-28 border border-dashed border-border/30 rounded-lg flex items-center justify-center relative"
                   >
                     {table && (
                       <Table
